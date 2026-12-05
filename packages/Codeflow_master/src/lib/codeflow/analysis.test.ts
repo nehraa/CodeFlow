@@ -1,6 +1,12 @@
 import { describe, expect, it } from '@jest/globals';
+import { act, render } from '@testing-library/react';
+import { createElement } from 'react';
+import path from 'node:path';
 
-import { getAnalysisEngine } from './analysis';
+import { getAnalysisEngine, useAnalysis } from './analysis';
+
+/** Fixture project with three source files and one excluded node_modules dir. */
+const FIXTURE_DIR = path.resolve(__dirname, '../../../test-fixtures/analysis-project');
 
 describe('getAnalysisEngine', () => {
   it('returns the same engine instance on every call', () => {
@@ -145,6 +151,71 @@ describe('getAnalysisEngine', () => {
 
       expect(second).toBe(first);
       expect(second.metrics.lines).toBe(2);
+    });
+  });
+
+  describe('analyzeProject', () => {
+    it('counts the source files it finds in the directory', async () => {
+      const metrics = await getAnalysisEngine().analyzeProject(FIXTURE_DIR);
+
+      expect(metrics.files).toBe(3);
+    });
+
+    it('measures the total line count of the project', async () => {
+      const metrics = await getAnalysisEngine().analyzeProject(FIXTURE_DIR);
+
+      expect(metrics.totalLines).toBeGreaterThan(0);
+    });
+
+    it('accounts for every line as code, comment or blank', async () => {
+      const metrics = await getAnalysisEngine().analyzeProject(FIXTURE_DIR);
+
+      expect(metrics.codeLines + metrics.commentLines + metrics.blankLines).toBe(
+        metrics.totalLines
+      );
+    });
+
+    it('reports the average file length', async () => {
+      const metrics = await getAnalysisEngine().analyzeProject(FIXTURE_DIR);
+
+      expect(metrics.averageFileLength).toBe(
+        Math.round(metrics.totalLines / metrics.files)
+      );
+    });
+
+    it('reports the largest file by line count', async () => {
+      const metrics = await getAnalysisEngine().analyzeProject(FIXTURE_DIR);
+
+      expect(metrics.largestFile).toBeDefined();
+      expect(metrics.largestFile?.lines).toBeGreaterThan(0);
+    });
+
+    it('ignores directories that are excluded from analysis', async () => {
+      const metrics = await getAnalysisEngine().analyzeProject(FIXTURE_DIR);
+
+      expect(metrics.files).toBe(3);
+    });
+  });
+
+  describe('useAnalysis', () => {
+    it('re-renders when the engine produces a new report', async () => {
+      const renders: number[] = [];
+
+      function Probe() {
+        const { results } = useAnalysis();
+        renders.push(results.length);
+        return null;
+      }
+
+      const view = render(createElement(Probe));
+      await act(async () => {
+        await getAnalysisEngine().analyzeFile('probe.ts', 'export const a = 1;\n');
+      });
+
+      view.unmount();
+
+      expect(renders.length).toBeGreaterThan(1);
+      expect(renders[renders.length - 1]).toBeGreaterThan(renders[0]);
     });
   });
 

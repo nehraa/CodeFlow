@@ -24,6 +24,14 @@ interface PanelSection {
   icon: React.ElementType;
   content: React.ReactNode;
   collapsed: boolean;
+  /**
+   * True when the section renders placeholder numbers rather than data read
+   * from an engine. The wrapper layer in `lib/codeflow/` is a local,
+   * in-process implementation, so most of these panels have no live source
+   * wired to them yet. The badge says so instead of letting the numbers read
+   * as measurements.
+   */
+  sample?: boolean;
 }
 
 export function RightPanel({ className }: RightPanelProps) {
@@ -33,6 +41,7 @@ export function RightPanel({ className }: RightPanelProps) {
       label: 'Execution',
       icon: Play,
       collapsed: false,
+      sample: true,
       content: <ExecutionPanel />,
     },
     {
@@ -40,6 +49,7 @@ export function RightPanel({ className }: RightPanelProps) {
       label: 'Analysis',
       icon: BarChart3,
       collapsed: false,
+      sample: true,
       content: <AnalysisPanel />,
     },
     {
@@ -47,6 +57,7 @@ export function RightPanel({ className }: RightPanelProps) {
       label: 'Digital Twin',
       icon: Building2,
       collapsed: false,
+      sample: true,
       content: <TwinPanel />,
     },
     {
@@ -54,6 +65,7 @@ export function RightPanel({ className }: RightPanelProps) {
       label: 'Evolution',
       icon: Dna,
       collapsed: false,
+      sample: true,
       content: <EvolutionPanel />,
     },
   ]);
@@ -79,6 +91,14 @@ export function RightPanel({ className }: RightPanelProps) {
               <div className="flex items-center gap-2">
                 <section.icon className="w-4 h-4 text-indigo-400" />
                 <span className="text-sm text-slate-300">{section.label}</span>
+                {section.sample && (
+                  <span
+                    title="Placeholder values. No live engine is wired to this panel yet."
+                    className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-[#1a1a24] text-slate-500 border border-[#2a2a3a]"
+                  >
+                    Sample
+                  </span>
+                )}
               </div>
               {section.collapsed ? (
                 <ChevronDown className="w-4 h-4 text-slate-500" />

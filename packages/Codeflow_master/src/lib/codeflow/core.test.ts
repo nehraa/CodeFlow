@@ -1,7 +1,32 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, jest } from '@jest/globals';
+import path from 'node:path';
 
-import { detectConflicts, exportBlueprint } from './core';
+import { analyzeRepository, analyzeTypeScriptRepo, detectConflicts, exportBlueprint } from './core';
 import type { BlueprintNode } from '@/types/codeflow-core';
+
+// The upstream package's barrel also re-exports the tree-sitter analyzer,
+// whose loader uses `import.meta` — a syntax error under Jest's CommonJS
+// runtime, which would fail the whole suite before a single test ran. Only
+// that loader is stubbed, and only for the languages this IDE's analysis
+// covers; every other upstream module, the TypeScript analyzer included, is
+// the real implementation.
+jest.mock('@abhinav2203/codeflow-core', () => {
+  const nodePath = jest.requireActual<typeof import('node:path')>('node:path');
+  const distDir = nodePath.dirname(require.resolve('@abhinav2203/codeflow-core'));
+  jest.doMock(nodePath.join(distDir, 'analyzer', 'tree-sitter-loader.js'), () => ({
+    SUPPORTED_EXTENSIONS: new Set(['.ts', '.tsx', '.js', '.jsx']),
+    getLanguageFromPath: () => null,
+    createParser: async () => {
+      throw new Error('tree-sitter grammars are unavailable under Jest');
+    },
+    loadLanguage: async () => {
+      throw new Error('tree-sitter grammars are unavailable under Jest');
+    },
+    extensionToLanguage: () => null,
+    resetLoader: () => undefined,
+  }));
+  return jest.requireActual('@abhinav2203/codeflow-core');
+});
 
 const makeNode = (id: string, label: string, description?: string): BlueprintNode => ({
   id,
@@ -280,5 +305,75 @@ describe('detectConflicts', () => {
     const conflicts = await detectConflicts('/tmp/some-project');
 
     expect(conflicts).toEqual([]);
+  });
+});
+
+describe('analyzeRepository', () => {
+  // A path that cannot exist. The upstream analyzer rejects it, so the failure
+  // must surface as a thrown error instead of an all-zero report — an
+  // all-zero report is indistinguishable from "this repository is empty".
+  const BAD_PATH = '/nonexistent/path/xyz';
+
+  it('rejects rather than resolving with zeros', async () => {
+    await expect(analyzeRepository(BAD_PATH)).rejects.toThrow();
+  });
+
+  it('names the repository path in the error', async () => {
+    const error = await analyzeRepository(BAD_PATH).catch((thrown: unknown) => thrown);
+
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toContain(BAD_PATH);
+  });
+});
+
+describe('analyzeTypeScriptRepo', () => {
+  // A real directory of real TypeScript sources. The upstream analyzer walks
+  // it and returns a blueprint graph, and the IDE has to turn that graph into
+  // a repository report.
+  const FIXTURE_REPO = path.resolve(
+    __dirname,
+    '..',
+    '..',
+    '..',
+    'test-fixtures',
+    'typescript-repo'
+  );
+
+  it('reports the files it found rather than an empty repository', async () => {
+    const analysis = await analyzeTypeScriptRepo(FIXTURE_REPO);
+
+    expect(analysis.files).toBeGreaterThan(0);
+    expect(analysis.path).toBe(FIXTURE_REPO);
+  });
+
+  it('reports a non-zero line count', async () => {
+    const analysis = await analyzeTypeScriptRepo(FIXTURE_REPO);
+
+    expect(analysis.totalLines).toBeGreaterThan(0);
+  });
+
+  it('counts each analysed file once', async () => {
+    const analysis = await analyzeTypeScriptRepo(FIXTURE_REPO);
+
+    // The fixture holds two source files, and the analyzer emits a module node
+    // per file plus class and function nodes for the same files. The file
+    // count is the number of distinct files, not the number of nodes.
+    expect(analysis.files).toBe(2);
+  });
+
+  it('breaks the files down by language', async () => {
+    const analysis = await analyzeTypeScriptRepo(FIXTURE_REPO);
+
+    expect(analysis.languageBreakdown).toEqual({ ts: 2 });
+  });
+
+  it('does not report issues for a healthy repository', async () => {
+    const analysis = await analyzeTypeScriptRepo(FIXTURE_REPO);
+
+    expect(analysis.issues).toEqual([]);
+  });
+
+  it('rejects rather than resolving with zeros', async () => {
+    await expect(analyzeTypeScriptRepo('/nonexistent/path/xyz')).rejects.toThrow();
   });
 });
