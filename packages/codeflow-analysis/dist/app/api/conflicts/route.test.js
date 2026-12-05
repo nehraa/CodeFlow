@@ -1,6 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { POST } from "../../../handlers/conflicts";
+import { POST } from "../../../handlers/conflicts.js";
 import { emptyContract } from "@abhinav2203/codeflow-core/schema";
 const fixturePath = path.resolve(process.cwd(), "test-fixtures/sample-repo");
 describe("POST /api/conflicts", () => {

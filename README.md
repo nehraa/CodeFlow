@@ -178,7 +178,7 @@ Every package has a deep dive in [`docs/`](./docs). Each one covers purpose, pub
 
 ## Development
 
-The repository is a pnpm workspace (`pnpm-workspace.yaml` at the root). All packages live under `packages/`. There is no root `package.json`; the root only holds the workspace manifest, this README, the documentation in `docs/`, and the `.gitignore`.
+The repository is a pnpm workspace (`pnpm-workspace.yaml` at the root). All packages live under `packages/`. The root holds the workspace manifest, a private root `package.json` (workspace scripts + the `packageManager` pin), the shared `tsconfig.json`, the documentation in `docs/`, and the `.gitignore`.
 
 To install everything at once:
 

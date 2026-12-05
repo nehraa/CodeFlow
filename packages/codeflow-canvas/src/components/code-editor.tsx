@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 
-import dynamic from "next/dynamic";
+import dynamic from "next/dynamic.js";
 import type * as Monaco from "monaco-editor";
 
 import type { BlueprintGraph } from "@abhinav2203/codeflow-core/schema";

@@ -84,7 +84,7 @@ export const assessExportRisk = async (graphOrOptions, runPlanOrUndefined, outpu
     }
     const resolvedOutputDir = resolveOutputDir(graph, outputDir);
     const factors = [];
-    const repoBackedNodeCount = graph.nodes.filter((node) => node.sourceRefs.some((ref) => ref.kind === "repo")).length;
+    const repoBackedNodeCount = graph.nodes.filter((node) => (node.sourceRefs ?? []).some((ref) => ref.kind === "repo")).length;
     const exists = await fs
         .stat(resolvedOutputDir)
         .then((stats) => stats.isDirectory())

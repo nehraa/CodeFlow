@@ -57,7 +57,7 @@ const summarizeEdges = (
 
 const formatSourceRefs = (node: BlueprintNode): string =>
   formatList(
-    node.sourceRefs.map((sourceRef) =>
+    (node.sourceRefs ?? []).map((sourceRef) =>
       `${sourceRef.kind}${sourceRef.symbol ? `:${sourceRef.symbol}` : ""}${sourceRef.path ? ` @ ${sourceRef.path}` : ""}`
     )
   );
@@ -178,7 +178,7 @@ export const buildNodeDocument = (
     formatFieldList(node.contract.outputs),
     "",
     "Declared Dependencies:",
-    formatList(node.contract.dependencies),
+    formatList(node.contract.dependencies ?? []),
     "",
     "Source References:",
     formatSourceRefs(node),

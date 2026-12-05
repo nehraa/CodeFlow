@@ -40,6 +40,12 @@ describe("terminal-sessions purge / expiry", () => {
   afterEach(async () => {
     shutdownAllTerminalSessions();
     __testing.resetStateForTests();
+    // `vi.setSystemTime()` freezes `Date` for the rest of the worker process.
+    // vitest runs every test file in a single fork (`singleFork: true`), so a
+    // frozen clock leaks into sibling test files and breaks any assertion that
+    // compares two timestamps taken at different moments. Restore the real
+    // clock after each test so the leak cannot escape this file.
+    vi.useRealTimers();
   });
 
   describe("purgeIdleSessions — running idle sessions (Fix A)", () => {

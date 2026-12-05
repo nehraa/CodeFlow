@@ -1,8 +1,8 @@
 {
   "name": "@abhinav2203/codeflow-execution",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "private": false,
-  "description": "Runtime execution engine for CodeFlow blueprint graphs — execute, test, and validate generated code in isolated TypeScript workspaces",
+  "description": "Runtime execution engine for CodeFlow blueprint graphs \u2014 execute, test, and validate generated code in isolated TypeScript workspaces",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -94,7 +94,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@abhinav2203/codeflow-core": "^1.1.5",
+    "@abhinav2203/codeflow-core": "^1.1.7",
     "typescript": "^5.7.0"
   },
   "devDependencies": {

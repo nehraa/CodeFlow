@@ -13,7 +13,7 @@ import {
   snapshotBranchReasoning,
   loadBranchReasoningHistory,
   summarizeReasoningForBranch
-} from "./index";
+} from "./index.js";
 
 // Mock the store modules
 vi.mock("@abhinav2203/codeflow-store/checkpoint", () => ({

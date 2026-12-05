@@ -5,6 +5,6 @@ type IdeLayoutProps = {
     floatingGraphContent?: React.ReactNode;
     rightSidebar?: React.ReactNode;
 };
-export declare function IdeLayout({ explorer, mainContent, bottomPanel, floatingGraphContent, rightSidebar }: IdeLayoutProps): import("react/jsx-runtime").JSX.Element;
+export declare function IdeLayout({ explorer, mainContent, bottomPanel, floatingGraphContent, rightSidebar }: IdeLayoutProps): import("react").JSX.Element;
 export {};
 //# sourceMappingURL=ide-layout.d.ts.map

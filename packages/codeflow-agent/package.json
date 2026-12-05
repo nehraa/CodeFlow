@@ -1,20 +1,50 @@
 {
   "name": "@abhinav2203/codeflow-agent",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./agent": { "types": "./dist/agent/index.d.ts", "default": "./dist/agent/index.js" },
-    "./skills": { "types": "./dist/skills/index.d.ts", "default": "./dist/skills/index.js" },
-    "./mcp": { "types": "./dist/mcp/index.d.ts", "default": "./dist/mcp/index.js" },
-    "./ai/scaffold-utils": { "types": "./dist/ai/scaffold-utils.d.ts", "default": "./dist/ai/scaffold-utils.js" },
-    "./ai/scaffold-generator": { "types": "./dist/ai/scaffold-generator.d.ts", "default": "./dist/ai/scaffold-generator.js" },
-    "./ai/multi-language-codegen": { "types": "./dist/ai/multi-language-codegen.d.ts", "default": "./dist/ai/multi-language-codegen.js" },
-    "./ai/test-generator": { "types": "./dist/ai/test-generator.d.ts", "default": "./dist/ai/test-generator.js" },
-    "./ai/doc-generator": { "types": "./dist/ai/doc-generator.d.ts", "default": "./dist/ai/doc-generator.js" },
-    "./ai/refactor-suggester": { "types": "./dist/ai/refactor-suggester.d.ts", "default": "./dist/ai/refactor-suggester.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./agent": {
+      "types": "./dist/agent/index.d.ts",
+      "default": "./dist/agent/index.js"
+    },
+    "./skills": {
+      "types": "./dist/skills/index.d.ts",
+      "default": "./dist/skills/index.js"
+    },
+    "./mcp": {
+      "types": "./dist/mcp/index.d.ts",
+      "default": "./dist/mcp/index.js"
+    },
+    "./ai/scaffold-utils": {
+      "types": "./dist/ai/scaffold-utils.d.ts",
+      "default": "./dist/ai/scaffold-utils.js"
+    },
+    "./ai/scaffold-generator": {
+      "types": "./dist/ai/scaffold-generator.d.ts",
+      "default": "./dist/ai/scaffold-generator.js"
+    },
+    "./ai/multi-language-codegen": {
+      "types": "./dist/ai/multi-language-codegen.d.ts",
+      "default": "./dist/ai/multi-language-codegen.js"
+    },
+    "./ai/test-generator": {
+      "types": "./dist/ai/test-generator.d.ts",
+      "default": "./dist/ai/test-generator.js"
+    },
+    "./ai/doc-generator": {
+      "types": "./dist/ai/doc-generator.d.ts",
+      "default": "./dist/ai/doc-generator.js"
+    },
+    "./ai/refactor-suggester": {
+      "types": "./dist/ai/refactor-suggester.d.ts",
+      "default": "./dist/ai/refactor-suggester.js"
+    }
   },
   "scripts": {
     "check": "tsc --noEmit",
@@ -23,8 +53,9 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@abhinav2203/codeflow-core": "^1.1.5",
-    "@abhinav2203/codeflow-store": "^1.0.14",
+    "@abhinav2203/codeflow-core": "^1.1.7",
+    "@abhinav2203/codeflow-mcp": "^0.1.6",
+    "@abhinav2203/codeflow-store": "^1.0.17",
     "execa": "^9.0.0",
     "zod": "^3.0.0"
   },

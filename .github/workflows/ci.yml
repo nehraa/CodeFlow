@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build and test all packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Packages are built in dependency order. codeflow-core is the root of
+      # the graph; everything else depends on it transitively.
+      #
+      #   codeflow-core
+      #     ├── codeflow-store
+      #     │       ├── codeflow-prd
+      #     │       ├── codeflow-analysis
+      #     │       ├── codeflow-versioning
+      #     │       └── codeflow-agent
+      #     ├── codeflow-mcp
+      #     ├── codeflow-execution
+      #     │       └── codeflow-dtwin
+      #     ├── codeflow-canvas
+      #     ├── codeflow-evolution
+      #     └── codeflow-master (consumes all of the above + CodeRag)
+      - name: Build packages in dependency order
+        run: |
+          set -euo pipefail
+          for pkg in \
+            codeflow-core \
+            codeflow-store \
+            codeflow-prd \
+            codeflow-analysis \
+            codeflow-mcp \
+            codeflow-execution \
+            codeflow-dtwin \
+            codeflow-canvas \
+            codeflow-evolution \
+            codeflow-versioning \
+            codeflow-agent \
+            CodeRag \
+            codeflow-master
+          do
+            echo "::group::build $pkg"
+            npm --prefix "packages/$pkg" run build
+            echo "::endgroup::"
+          done
+
+      - name: Test packages
+        run: |
+          set -uo pipefail
+          failed=0
+          for pkg in \
+            codeflow-store \
+            codeflow-prd \
+            codeflow-analysis \
+            codeflow-mcp \
+            codeflow-execution \
+            codeflow-dtwin \
+            codeflow-canvas \
+            codeflow-evolution \
+            codeflow-versioning \
+            codeflow-agent \
+            CodeRag
+          do
+            echo "::group::test $pkg"
+            if ! npm --prefix "packages/$pkg" test; then
+              echo "::error::$pkg tests failed"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit $failed
+
+      # dist/ is committed to this repository, so a stale dist/ means the
+      # published artifact does not match the source. Rebuilding and diffing
+      # catches that before it reaches npm.
+      - name: Verify committed dist/ matches source
+        run: |
+          set -euo pipefail
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          if ! git diff --exit-code -- 'packages/*/dist'; then
+            echo "::error::Committed dist/ is stale. Run 'pnpm -r build' and commit the result."
+            git diff --stat -- 'packages/*/dist'
+            exit 1
+          fi
+
+      - name: Secret scan
+        run: |
+          pnpm secrets:scan
+
+  codeql:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      packages: read
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+
+      - uses: github/codeql-action/autobuild@v3
+
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"

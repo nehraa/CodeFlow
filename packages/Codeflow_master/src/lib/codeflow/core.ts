@@ -19,13 +19,67 @@ export async function analyzeRepository(path: string): Promise<RepositoryAnalysi
   try {
     const codeflowCore = await import('@abhinav2203/codeflow-core');
     const result = await codeflowCore.analyzeRepo(path) as unknown as Record<string, unknown>;
-    // Transform to our interface
+
+    // `analyzeRepo` returns a BlueprintGraph-shaped result:
+    //   { nodes, edges, workflows, warnings, sourceSpans, callSites }
+    // `sourceSpans` and `callSites` are keyed maps (nodeId -> spans, edgeKey -> sites),
+    // not arrays. The previous implementation read `fileCount`/`lines`/`languages`/`issues`
+    // — none of which exist on that shape — so every field silently fell back to its
+    // zero-value and the panel reported an empty repository instead of failing.
+    const nodes = Array.isArray(result.nodes) ? (result.nodes as BlueprintNode[]) : [];
+    const sourceSpans = (result.sourceSpans ?? {}) as Record<string, unknown>;
+    const callSites = (result.callSites ?? {}) as Record<string, unknown>;
+
+    // A file is a distinct source path; a module node carries one path per file.
+    const filePaths = new Set<string>();
+    for (const node of nodes) {
+      const nodePath = (node as unknown as { path?: string }).path;
+      if (nodePath) {
+        filePaths.add(nodePath);
+      }
+    }
+
+    // Line counts come from the recorded source spans, which carry line ranges.
+    // A span is recorded per NODE, so several spans can share one file and their
+    // ranges overlap. Summing every span's endLine would count a file many times
+    // over, so the file's line count is the highest endLine seen for that file.
+    const maxLineByFile = new Map<string, number>();
+    for (const span of Object.values(sourceSpans)) {
+      const candidate = span as { filePath?: string; endLine?: number };
+      if (!candidate.filePath || typeof candidate.endLine !== "number") {
+        continue;
+      }
+      const current = maxLineByFile.get(candidate.filePath) ?? 0;
+      if (candidate.endLine > current) {
+        maxLineByFile.set(candidate.filePath, candidate.endLine);
+      }
+    }
+    let totalLines = 0;
+    for (const lines of maxLineByFile.values()) {
+      totalLines += lines;
+    }
+
+    // Language breakdown by file extension.
+    const languageBreakdown: Record<string, number> = {};
+    for (const filePath of filePaths) {
+      const extension = filePath.split(".").pop()?.toLowerCase();
+      const language = extension && extension !== filePath.toLowerCase() ? extension : "unknown";
+      languageBreakdown[language] = (languageBreakdown[language] ?? 0) + 1;
+    }
+
+    // Upstream warnings become issues. They are plain strings, so severity is unknown.
+    const upstreamWarnings = Array.isArray(result.warnings) ? (result.warnings as string[]) : [];
+    const issues: Issue[] = upstreamWarnings.map((message) => ({
+      severity: "warning" as const,
+      message,
+    }));
+
     return {
       path,
-      files: (result.fileCount as number) || (result.files as number) || 0,
-      totalLines: (result.lines as number) || (result.totalLines as number) || 0,
-      languageBreakdown: (result.languages as Record<string, number>) || (result.languageBreakdown as Record<string, number>) || {},
-      issues: (result.issues as Issue[]) || [],
+      files: filePaths.size,
+      totalLines,
+      languageBreakdown,
+      issues,
       timestamp: Date.now(),
     };
   } catch {

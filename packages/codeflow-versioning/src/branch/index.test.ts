@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createBranchId, createBranch, diffBranches } from "./index";
+import { createBranchId, createBranch, diffBranches } from "./index.js";
 import type { BlueprintGraph, BlueprintNode, BlueprintEdge } from "@abhinav2203/codeflow-core/schema";
 
 // Full contract shape to satisfy required fields

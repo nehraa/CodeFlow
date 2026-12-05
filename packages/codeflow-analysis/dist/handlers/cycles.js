@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
-import { detectCycles, hasCycles } from "../cycles";
+// Native Response.json() keeps this package framework-agnostic:
+// no `next` peer dependency is required to build or run these handlers.
+import { detectCycles, hasCycles } from "../cycles.js";
 import { blueprintGraphSchema } from "@abhinav2203/codeflow-core/schema";
 /**
  * POST /api/analysis/cycles
@@ -14,10 +15,10 @@ export async function POST(request) {
     try {
         const payload = blueprintGraphSchema.parse(await request.json());
         const report = detectCycles(payload);
-        return NextResponse.json({ report: { ...report, hasCycles: hasCycles(payload) } });
+        return Response.json({ report: { ...report, hasCycles: hasCycles(payload) } });
     }
     catch (error) {
-        return NextResponse.json({
+        return Response.json({
             error: error instanceof Error ? error.message : "Failed to detect dependency cycles.",
         }, { status: 400 });
     }

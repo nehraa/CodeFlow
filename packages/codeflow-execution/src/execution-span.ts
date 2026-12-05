@@ -5,10 +5,18 @@
  * This is the foundational type for other tracking modules.
  */
 
-import type { NodeStatus } from "@abhinav2203/codeflow-core";
-
 // ── Types ────────────────────────────────────────────────────────────────────────
 
+/**
+ * Runtime status of an execution span.
+ *
+ * NOTE: this is intentionally NOT the blueprint `NodeStatus` exported by
+ * `@abhinav2203/codeflow-core`. That enum models the *blueprint lifecycle*
+ * ("spec_only" | "implemented" | "verified" | "connected"), while a span
+ * records what happened while code was actually running. Importing the core
+ * `NodeStatus` here would both clash with this declaration and mis-type every
+ * runtime status, so the span vocabulary is kept local.
+ */
 export type NodeStatus = "idle" | "running" | "success" | "failed" | "warning";
 
 export interface ExecutionSpan {
@@ -46,6 +54,7 @@ export const createExecutionSpan = (opts: {
   status?: NodeStatus;
   duration?: number;
   timestamp: number;
+  metadata?: Record<string, unknown>;
 }): ExecutionSpan => ({
   nodeId: opts.nodeId,
   status: opts.status ?? "idle",

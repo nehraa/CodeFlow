@@ -77,12 +77,12 @@ export function estimateNodeRisk(node: BlueprintNode): 'low' | 'medium' | 'high'
   // - Nodes with many dependencies
 
   const hasApiEdges = false; // Would need graph to determine
-  const hasStateModification = node.contract.sideEffects.some(
+  const hasStateModification = (node.contract?.sideEffects ?? []).some(
     (se) => se.toLowerCase().includes('write') || se.toLowerCase().includes('delete')
   );
-  const hasExternalDependencies = node.contract.backendAccess.length > 0;
+  const hasExternalDependencies = (node.contract?.backendAccess?.length ?? 0) > 0;
   const isApiNode = node.kind === 'api';
-  const hasManyDependencies = node.contract.dependencies.length > 3;
+  const hasManyDependencies = (node.contract?.dependencies?.length ?? 0) > 3;
 
   if (isApiNode || hasStateModification || hasExternalDependencies) {
     return 'high';

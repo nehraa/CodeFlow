@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeGraphMetrics } from "./metrics";
+import { computeGraphMetrics } from "./metrics.js";
 import { emptyContract } from "@abhinav2203/codeflow-core/schema";
 const node = (id, kind = "function") => ({
     id,

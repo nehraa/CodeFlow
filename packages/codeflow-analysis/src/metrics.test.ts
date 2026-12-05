@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { computeGraphMetrics } from "./metrics";
+import { computeGraphMetrics } from "./metrics.js";
 import type { BlueprintGraph, BlueprintEdge } from "@abhinav2203/codeflow-core/schema";
 import { emptyContract } from "@abhinav2203/codeflow-core/schema";
 

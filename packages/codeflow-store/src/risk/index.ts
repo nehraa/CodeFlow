@@ -127,7 +127,7 @@ export const assessExportRisk = async (
   const resolvedOutputDir = resolveOutputDir(graph, outputDir);
   const factors: RiskFactor[] = [];
   const repoBackedNodeCount = graph.nodes.filter((node) =>
-    node.sourceRefs.some((ref) => ref.kind === "repo")
+    (node.sourceRefs ?? []).some((ref) => ref.kind === "repo")
   ).length;
   const exists = await fs
     .stat(resolvedOutputDir)

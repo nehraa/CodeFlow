@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { POST } from "../../../../handlers/refactor-detect";
+import { POST } from "../../../../handlers/refactor-detect.js";
 import { emptyContract } from "@abhinav2203/codeflow-core/schema";
 const graph = {
     projectName: "Refactor Detect Route",

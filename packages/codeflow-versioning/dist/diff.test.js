@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { computeDiff } from "./diff.js";
-import { diffBranches } from "./branch/index";
+import { diffBranches } from "./branch/index.js";
 const mockGraph = {
     projectName: "test-project",
     mode: "essential",
@@ -23,7 +23,7 @@ const mockDiff = {
     nodeDiffs: [],
     edgeDiffs: []
 };
-vi.mock("./branch/index", () => ({
+vi.mock("./branch/index.js", () => ({
     diffBranches: vi.fn()
 }));
 describe("diff.ts", () => {

@@ -139,9 +139,12 @@ export const computeGraphMetrics = (graph: BlueprintGraph): GraphMetrics => {
 
   const avgDegree = nodeCount === 0 ? 0 : (2 * edgeCount) / nodeCount;
 
-  const totalMethods = nodes.reduce((sum, n) => sum + n.contract.methods.length, 0);
+  const totalMethods = nodes.reduce(
+    (sum, n) => sum + (n.contract?.methods?.length ?? 0),
+    0
+  );
   const totalResponsibilities = nodes.reduce(
-    (sum, n) => sum + n.contract.responsibilities.length,
+    (sum, n) => sum + (n.contract?.responsibilities?.length ?? 0),
     0
   );
   const avgMethodsPerNode = nodeCount === 0 ? 0 : totalMethods / nodeCount;

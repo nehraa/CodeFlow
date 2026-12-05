@@ -61,20 +61,31 @@ export const mergeMethodSpecs = (...collections: MethodSpec[][]): MethodSpec[] =
   return [...map.values()];
 };
 
-export const mergeContracts = (...contracts: CodeContract[]): CodeContract => ({
+/**
+ * Shape accepted by the merge helpers.
+ *
+ * `@abhinav2203/codeflow-core` >= 1.1.6 declares the contract array fields with
+ * zod defaults, so `BlueprintNode["contract"]` (the schema *input* type) marks
+ * `attributes`, `methods`, `notes`, ... as optional, while `CodeContract` (the
+ * schema *output* type) keeps them required. Accept the looser input shape and
+ * normalise the missing arrays below.
+ */
+type MergeableContract = BlueprintNode["contract"];
+
+export const mergeContracts = (...contracts: MergeableContract[]): CodeContract => ({
   summary: contracts.map((item) => item.summary).find(Boolean) ?? "",
   responsibilities: mergeStringLists(...contracts.map((item) => item.responsibilities)),
   inputs: mergeFields(...contracts.map((item) => item.inputs)),
   outputs: mergeFields(...contracts.map((item) => item.outputs)),
-  attributes: mergeFields(...contracts.map((item) => item.attributes)),
-  methods: mergeMethodSpecs(...contracts.map((item) => item.methods)),
-  sideEffects: mergeStringLists(...contracts.map((item) => item.sideEffects)),
-  errors: mergeStringLists(...contracts.map((item) => item.errors)),
-  dependencies: mergeStringLists(...contracts.map((item) => item.dependencies)),
-  calls: mergeDesignCalls(...contracts.map((item) => item.calls)),
-  uiAccess: mergeStringLists(...contracts.map((item) => item.uiAccess)),
-  backendAccess: mergeStringLists(...contracts.map((item) => item.backendAccess)),
-  notes: mergeStringLists(...contracts.map((item) => item.notes))
+  attributes: mergeFields(...contracts.map((item) => item.attributes ?? [])),
+  methods: mergeMethodSpecs(...contracts.map((item) => item.methods ?? [])),
+  sideEffects: mergeStringLists(...contracts.map((item) => item.sideEffects ?? [])),
+  errors: mergeStringLists(...contracts.map((item) => item.errors ?? [])),
+  dependencies: mergeStringLists(...contracts.map((item) => item.dependencies ?? [])),
+  calls: mergeDesignCalls(...contracts.map((item) => item.calls ?? [])),
+  uiAccess: mergeStringLists(...contracts.map((item) => item.uiAccess ?? [])),
+  backendAccess: mergeStringLists(...contracts.map((item) => item.backendAccess ?? [])),
+  notes: mergeStringLists(...contracts.map((item) => item.notes ?? []))
 });
 
 export const createNode = (

@@ -1,7 +1,7 @@
 "use client";
 import { jsx as _jsx } from "react/jsx-runtime";
 import { useRef } from "react";
-import dynamic from "next/dynamic";
+import dynamic from "next/dynamic.js";
 import { prepareMonaco, toMonacoPath } from "./monaco-setup.js";
 const MonacoDiffEditor = dynamic(() => import("@monaco-editor/react").then(mod => mod.DiffEditor), {
     ssr: false,

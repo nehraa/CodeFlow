@@ -1,2 +1,2 @@
-export declare function BlueprintWorkbench(): import("react/jsx-runtime").JSX.Element;
+export declare function BlueprintWorkbench(): import("react").JSX.Element;
 //# sourceMappingURL=blueprint-workbench.d.ts.map

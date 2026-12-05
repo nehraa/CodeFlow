@@ -5,7 +5,19 @@ export declare const reasoningCheckpointSchema: z.ZodObject<{
     taskId: z.ZodString;
     content: z.ZodString;
     savedAt: z.ZodString;
-}, z.core.$strip>;
+}, "strip", z.ZodTypeAny, {
+    runId: string;
+    projectName: string;
+    taskId: string;
+    content: string;
+    savedAt: string;
+}, {
+    runId: string;
+    projectName: string;
+    taskId: string;
+    content: string;
+    savedAt: string;
+}>;
 export interface ReasoningCheckpoint extends z.infer<typeof reasoningCheckpointSchema> {
 }
 export declare const saveTaskReasoningCheckpoint: (runId: string, projectName: string, taskId: string, content: string) => Promise<ReasoningCheckpoint>;

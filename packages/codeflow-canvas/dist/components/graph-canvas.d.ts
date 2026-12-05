@@ -20,6 +20,6 @@ type GraphCanvasProps = {
     detailMode?: boolean;
     theme?: "light" | "dark";
 };
-export declare function GraphCanvas({ graph, selectedNodeId, onSelect, nodes, edges, onNodeDoubleClick, emptyMessage, ghostNodes, onGhostNodeClick, heatmapData, activeNodeIds, driftedNodeIds, executionResult, detailMode, theme }: GraphCanvasProps): import("react/jsx-runtime").JSX.Element;
+export declare function GraphCanvas({ graph, selectedNodeId, onSelect, nodes, edges, onNodeDoubleClick, emptyMessage, ghostNodes, onGhostNodeClick, heatmapData, activeNodeIds, driftedNodeIds, executionResult, detailMode, theme }: GraphCanvasProps): import("react").JSX.Element;
 export {};
 //# sourceMappingURL=graph-canvas.d.ts.map

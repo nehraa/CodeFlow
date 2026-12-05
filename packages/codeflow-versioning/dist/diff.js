@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { diffBranches } from "./branch/index";
+import { diffBranches } from "./branch/index.js";
 import { blueprintGraphSchema } from "@abhinav2203/codeflow-core/schema";
 // Use z.custom() to bypass the ZodType compatibility issue with blueprintGraphSchema
 const diffRequestSchema = z.object({

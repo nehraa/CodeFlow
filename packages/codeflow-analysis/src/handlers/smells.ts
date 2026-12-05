@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+// Native Response.json() keeps this package framework-agnostic:
+// no `next` peer dependency is required to build or run these handlers.
 
-import { detectSmells } from "../smells";
+import { detectSmells } from "../smells.js";
 import { blueprintGraphSchema } from "@abhinav2203/codeflow-core/schema";
 
 /**
@@ -12,14 +13,14 @@ import { blueprintGraphSchema } from "@abhinav2203/codeflow-core/schema";
  * orphan-node, tight-coupling, unstable-dependency, and scattered-responsibility
  * detections along with an overall health score.
  */
-export async function POST(request: Request) {
+export async function POST(request: Request): Promise<Response> {
   try {
     const payload = blueprintGraphSchema.parse(await request.json());
     const report = detectSmells(payload);
 
-    return NextResponse.json({ report });
+    return Response.json({ report });
   } catch (error) {
-    return NextResponse.json(
+    return Response.json(
       {
         error: error instanceof Error ? error.message : "Failed to detect architecture smells.",
       },

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { listBranches, createBranch, getBranch, removeBranch } from "./invoke.js";
-import { loadBranches, saveBranch, loadBranch, deleteBranch } from "./store/index";
-import { createBranch as createBranchGraph, createBranchId } from "./branch/index";
+import { loadBranches, saveBranch, loadBranch, deleteBranch } from "./store/index.js";
+import { createBranch as createBranchGraph, createBranchId } from "./branch/index.js";
 
 const mockGraph = {
   projectName: "test-project",
@@ -25,14 +25,14 @@ const mockBranch = {
   metadata: {} as Record<string, unknown>
 };
 
-vi.mock("./store/index", () => ({
+vi.mock("./store/index.js", () => ({
   loadBranches: vi.fn(),
   saveBranch: vi.fn(),
   loadBranch: vi.fn(),
   deleteBranch: vi.fn()
 }));
 
-vi.mock("./branch/index", () => ({
+vi.mock("./branch/index.js", () => ({
   createBranch: vi.fn(),
   createBranchId: vi.fn(),
   diffBranches: vi.fn()

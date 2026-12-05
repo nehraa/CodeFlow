@@ -36,14 +36,14 @@ const detectGodNodes = (graph: BlueprintGraph): Smell[] =>
   graph.nodes
     .filter(
       (n) =>
-        n.contract.methods.length >= GOD_NODE_MIN_METHODS &&
-        n.contract.responsibilities.length >= GOD_NODE_MIN_RESPONSIBILITIES
+        (n.contract?.methods?.length ?? 0) >= GOD_NODE_MIN_METHODS &&
+        (n.contract?.responsibilities?.length ?? 0) >= GOD_NODE_MIN_RESPONSIBILITIES
     )
     .map((n) => ({
       code: "god-node",
       severity: "critical" as const,
       nodeId: n.id,
-      message: `Node "${n.name}" has ${n.contract.methods.length} methods and ${n.contract.responsibilities.length} responsibilities.`,
+      message: `Node "${n.name}" has ${n.contract?.methods?.length ?? 0} methods and ${n.contract?.responsibilities?.length ?? 0} responsibilities.`,
       suggestion:
         "Split this node into smaller, focused modules with single responsibilities.",
     }));
@@ -174,12 +174,12 @@ const detectUnstableDependencies = (graph: BlueprintGraph): Smell[] => {
 /** Nodes that declare many side effects — scattered responsibilities across the system. */
 const detectScatteredResponsibility = (graph: BlueprintGraph): Smell[] =>
   graph.nodes
-    .filter((n) => n.contract.sideEffects.length >= SCATTERED_MIN_SIDE_EFFECTS)
+    .filter((n) => (n.contract?.sideEffects?.length ?? 0) >= SCATTERED_MIN_SIDE_EFFECTS)
     .map((n) => ({
       code: "scattered-responsibility",
       severity: "info" as const,
       nodeId: n.id,
-      message: `Node "${n.name}" declares ${n.contract.sideEffects.length} side effects.`,
+      message: `Node "${n.name}" declares ${n.contract?.sideEffects?.length ?? 0} side effects.`,
       suggestion:
         "Extract side effects into dedicated service nodes to improve testability and clarity.",
     }));

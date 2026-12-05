@@ -1,4 +1,4 @@
-import { getNodeStubPath, getNodeDocPath } from "./codegen.js";
+import { getNodeStubPath, getNodeDocPath } from "./utils.js";
 // Re-export runBlueprint from the main runtime module for backwards compatibility
 export { runBlueprint } from "./runtime-workspace.js";
 export const createExecutionReport = (graph, runPlan) => {

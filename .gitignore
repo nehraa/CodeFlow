@@ -11,6 +11,10 @@ artifacts
 .codeflow-store-test
 .codeflow-sandboxes
 .test-store
+# Test-run scratch state. The store package's suite writes into these
+# directories on every run; tracking them makes every test run dirty the
+# working tree.
+.test-store-*
 *.log
 *.tsbuildinfo
 .env

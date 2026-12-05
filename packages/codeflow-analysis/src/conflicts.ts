@@ -29,8 +29,8 @@ export const detectGraphConflicts = async (
 
   // Only consider code-bearing nodes (not modules, which are structural containers).
   const repoNodes = repoGraph.nodes.filter((node) => node.kind !== "module");
-  const blueprintRepoNodes = graph.nodes.filter((node) =>
-    node.sourceRefs.some((ref) => ref.kind === "repo")
+  const blueprintRepoNodes = graph.nodes.filter(
+    (node) => node.sourceRefs?.some((ref) => ref.kind === "repo") ?? false
   );
 
   const repoMap = new Map(repoNodes.map((node) => [repoKeyForNode(node), node]));

@@ -1,13 +1,12 @@
 "use client";
 import { jsx as _jsx } from "react/jsx-runtime";
-import { z } from "zod";
 import { useMemo, useRef, useState } from "react";
 import { useBlueprintStore } from "../store/blueprint-store.js";
 import { GraphCanvas } from "./graph-canvas.js";
 import { buildDetailFlow, indexRuntimeExecutionResult } from "../lib/flow-view.js";
 import { computeHeatmap } from "../lib/heatmap.js";
 import { traceSpanSchema } from "@abhinav2203/codeflow-core/schema";
-const tracesSchema = z.array(traceSpanSchema);
+const tracesSchema = traceSpanSchema.array();
 const maskApiKey = (value) => {
     const trimmed = value.trim();
     if (trimmed.length <= 8) {

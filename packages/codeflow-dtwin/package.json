@@ -1,6 +1,6 @@
 {
   "name": "@abhinav2203/codeflow-dtwin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": false,
   "description": "Digital twin simulation engine with active nodes and snapshot tooling",
   "type": "module",
@@ -12,8 +12,8 @@
       "default": "./dist/index.js"
     },
     "./simulate": {
-      "types": "./dist/simulate/index.d.ts",
-      "default": "./dist/simulate/index.js"
+      "types": "./dist/api/simulate/route.d.ts",
+      "default": "./dist/api/simulate/route.js"
     }
   },
   "bin": {
@@ -26,9 +26,9 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@abhinav2203/codeflow-core": "^1.1.6",
-    "@abhinav2203/codeflow-execution": "^0.1.0",
-    "@abhinav2203/codeflow-store": "^1.0.14",
+    "@abhinav2203/codeflow-core": "^1.1.7",
+    "@abhinav2203/codeflow-execution": "^1.0.3",
+    "@abhinav2203/codeflow-store": "^1.0.17",
     "dotenv": "^16.0.0"
   },
   "devDependencies": {

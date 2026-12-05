@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { createBranch as createBranchGraph } from "./branch/index";
-import { saveBranch, loadBranch, loadBranches, deleteBranch } from "./store/index";
+import { createBranch as createBranchGraph } from "./branch/index.js";
+import { saveBranch, loadBranch, loadBranches, deleteBranch } from "./store/index.js";
 import { blueprintGraphSchema } from "@abhinav2203/codeflow-core/schema";
 import { attachObservabilitySnapshot } from "./observability.js";
 import { attachRiskReport } from "./risk.js";
