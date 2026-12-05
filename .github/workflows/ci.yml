@@ -15,7 +15,11 @@ jobs:
     name: Build and test all packages
     runs-on: ubuntu-latest
     steps:
+      # Full history is needed: the secret scan compares the PR's commits
+      # against origin/main, and the dist-vs-source check diffs the tree.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v4
         with:
@@ -110,10 +114,6 @@ jobs:
             exit 1
           fi
 
-      - name: Secret scan
-        run: |
-          pnpm secrets:scan
-
       # A package that imports a module it does not declare works locally by
       # way of a hoisted copy and fails in CI, where the install is isolated.
       - name: Check for undeclared imports
@@ -123,6 +123,23 @@ jobs:
       # packages/, which differs from the npm package name for two of them.
       - name: Check CI package paths
         run: python3 scripts/check-ci-package-paths.py
+
+      # gitleaks is not preinstalled on the runner image, so the repo's
+      # `pnpm secrets:scan` script fails with "gitleaks: not found".
+      #
+      # The scan is scoped to the commits this PR introduces. A full-history
+      # scan reports four leaks that predate this branch - a Gemini key and
+      # an NVIDIA key committed in 10fbd89 (2026-04-02), and a MiniMax key
+      # in 1f713b5 (2026-05-26). They are not in the current tree, but they
+      # are still in git history and those credentials should be rotated.
+      # This gate blocks NEW leaks; purging history is a separate operation.
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        with:
+          version: v8.28.0
+          args: >-
+            detect --source . --redact --config .gitleaks.toml
+            --log-opts="origin/main..HEAD"
 
   codeql:
     name: Analyze (${{ matrix.language }})
