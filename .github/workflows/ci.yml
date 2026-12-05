@@ -135,6 +135,9 @@ jobs:
       # This gate blocks NEW leaks; purging history is a separate operation.
       - name: Secret scan
         uses: gitleaks/gitleaks-action@v2
+        env:
+          # The action requires a token to scan pull requests.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           version: v8.28.0
           args: >-
