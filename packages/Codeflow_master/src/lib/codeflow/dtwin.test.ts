@@ -14,15 +14,14 @@ const makeTwinNode = (type = 'service'): Omit<TwinNode, 'id'> => ({
 // over between tests in this file. Every assertion below is therefore scoped
 // to the entities a test creates rather than to the whole engine.
 const BASE_TIME = new Date('2026-01-01T00:00:00.000Z').getTime();
-let clockTick = 0;
 
 describe('getDigitalTwin', () => {
   beforeEach(() => {
     jest.useFakeTimers();
-    // Give every test its own clock offset so that the Date.now() based
-    // snapshot ids stay unique across the whole file.
-    clockTick += 60_000;
-    jest.setSystemTime(BASE_TIME + clockTick);
+    // The clock is frozen for the whole file: every snapshot is therefore
+    // created within the same millisecond, which is exactly the case the
+    // snapshot id has to survive.
+    jest.setSystemTime(BASE_TIME);
   });
 
   afterEach(() => {
@@ -216,6 +215,29 @@ describe('getDigitalTwin', () => {
       twin.createSnapshot();
 
       expect(twin.getSnapshots()).toHaveLength(before + 1);
+    });
+
+    it('gives every snapshot a distinct id even within the same millisecond', () => {
+      const twin = getDigitalTwin();
+
+      const first = twin.createSnapshot('first');
+      const second = twin.createSnapshot('second');
+
+      expect(first.id).not.toBe(second.id);
+      expect(twin.getSnapshots().map((s) => s.id)).toEqual(
+        expect.arrayContaining([first.id, second.id])
+      );
+    });
+
+    it('creates distinct ids for a burst of snapshots in the same millisecond', () => {
+      const twin = getDigitalTwin();
+
+      const ids = new Set<string>();
+      for (let i = 0; i < 25; i++) {
+        ids.add(twin.createSnapshot(`burst-${i}`).id);
+      }
+
+      expect(ids.size).toBe(25);
     });
   });
 

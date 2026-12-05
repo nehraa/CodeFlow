@@ -323,15 +323,22 @@ describe('getAgentOrchestrator', () => {
   });
 
   describe('terminateAgent', () => {
-    it('resets a terminated agent back to idle with zero progress', async () => {
+    it('marks a terminated agent as terminated with zero progress', async () => {
       const orchestrator = getAgentOrchestrator();
+      const events: AgentEvent[] = [];
       orchestrator.registerAgent('term-1', 'Terminable');
+      orchestrator.onEvent((event) => events.push(event));
 
       await orchestrator.terminateAgent('term-1');
 
       const status = orchestrator.getAgentStatus('term-1');
-      expect(status?.status).toBe('idle');
+      expect(status?.status).toBe('terminated');
       expect(status?.progress).toBe(0);
+
+      const emitted = events.filter((e) => e.agentId === 'term-1');
+      expect(emitted).toHaveLength(1);
+      expect(emitted[0].type).toBe('status_change');
+      expect(emitted[0].data).toEqual({ status: 'terminated' });
     });
 
     it('emits a status_change event with a terminated status', async () => {
@@ -356,15 +363,15 @@ describe('getAgentOrchestrator', () => {
   });
 
   describe('terminateAll', () => {
-    it('resets every registered agent to idle', async () => {
+    it('marks every registered agent as terminated', async () => {
       const orchestrator = getAgentOrchestrator();
       orchestrator.registerAgent('all-1', 'One');
       orchestrator.registerAgent('all-2', 'Two');
 
       await orchestrator.terminateAll();
 
-      expect(orchestrator.getAgentStatus('all-1')?.status).toBe('idle');
-      expect(orchestrator.getAgentStatus('all-2')?.status).toBe('idle');
+      expect(orchestrator.getAgentStatus('all-1')?.status).toBe('terminated');
+      expect(orchestrator.getAgentStatus('all-2')?.status).toBe('terminated');
     });
 
     it('emits a single status_change event scoped to all agents', async () => {

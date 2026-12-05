@@ -38,8 +38,40 @@ describe('validateCode', () => {
     expect(result.errors).toContain('Unmatched brackets');
   });
 
-  it('only counts curly braces, not parentheses or square brackets', async () => {
-    const result = await validateCode('foo(a[0]');
+  it('rejects code with an unmatched opening parenthesis', async () => {
+    const result = await validateCode('foo(a');
+
+    expect(result.valid).toBe(false);
+    expect(result.errors).toContain('Unmatched parentheses');
+    expect(result.errors).toHaveLength(1);
+  });
+
+  it('rejects code with an unmatched closing parenthesis', async () => {
+    const result = await validateCode('foo(a))');
+
+    expect(result.valid).toBe(false);
+    expect(result.errors).toContain('Unmatched parentheses');
+    expect(result.errors).toHaveLength(1);
+  });
+
+  it('rejects code with an unmatched square bracket', async () => {
+    const result = await validateCode('const first = items[0;');
+
+    expect(result.valid).toBe(false);
+    expect(result.errors).toContain('Unmatched square brackets');
+    expect(result.errors).toHaveLength(1);
+  });
+
+  it('rejects code with an unmatched closing square bracket', async () => {
+    const result = await validateCode('const first = items]0;');
+
+    expect(result.valid).toBe(false);
+    expect(result.errors).toContain('Unmatched square brackets');
+    expect(result.errors).toHaveLength(1);
+  });
+
+  it('accepts code with balanced parentheses and square brackets', async () => {
+    const result = await validateCode('function pick(items) { return items[0]; }');
 
     expect(result.valid).toBe(true);
     expect(result.errors).toEqual([]);

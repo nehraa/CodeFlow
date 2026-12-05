@@ -17,7 +17,12 @@ export type { AnalysisReport, AnalysisIssue, CodeMetrics, AnalysisConfig, Comple
 
 class AnalysisEngineImpl implements AnalysisEngine {
   private results: Map<string, AnalysisReport> = new Map();
+  // Keyed by `<filePath>::<contentFingerprint>` so that a file whose content
+  // changed is re-analysed while an unchanged file still hits the cache.
   private cache: Map<string, AnalysisReport> = new Map();
+  // The cache key currently in use for a given file path, used to drop the
+  // stale entry when the content of that file changes.
+  private cacheKeys: Map<string, string> = new Map();
   private config: AnalysisConfig = {
     maxFileSize: 1000000, // 1MB
     excludePatterns: ['node_modules', '.git', 'dist', 'build'],
@@ -34,8 +39,11 @@ class AnalysisEngineImpl implements AnalysisEngine {
   }
 
   async analyzeFile(filePath: string, content: string): Promise<AnalysisReport> {
-    // Check cache first
-    const cached = this.cache.get(filePath);
+    // The cache is keyed by path *and* a fingerprint of the content, so
+    // re-analysing a file after an edit produces a fresh report instead of
+    // the stale one that was computed for the previous content.
+    const cacheKey = this.buildCacheKey(filePath, content);
+    const cached = this.cache.get(cacheKey);
     if (cached) return cached;
 
     const result: AnalysisReport = {
@@ -45,9 +53,38 @@ class AnalysisEngineImpl implements AnalysisEngine {
       suggestions: this.generateSuggestions(content),
     };
 
+    // Drop the superseded entry for this path so the cache does not grow
+    // without bound while a file is edited repeatedly.
+    const previousKey = this.cacheKeys.get(filePath);
+    if (previousKey && previousKey !== cacheKey) {
+      this.cache.delete(previousKey);
+    }
+    this.cacheKeys.set(filePath, cacheKey);
+
     this.results.set(filePath, result);
-    this.cache.set(filePath, result);
+    this.cache.set(cacheKey, result);
     return result;
+  }
+
+  private buildCacheKey(filePath: string, content: string): string {
+    return `${filePath}::${this.fingerprint(content)}`;
+  }
+
+  /**
+   * Cheap, deterministic fingerprint of the analysed content. Combines a
+   * FNV-1a hash, a second independent accumulator and the content length so
+   * that different contents practically never share a fingerprint.
+   */
+  private fingerprint(content: string): string {
+    let fnv = 0x811c9dc5;
+    let djb2 = 5381;
+    for (let i = 0; i < content.length; i++) {
+      const code = content.charCodeAt(i);
+      fnv ^= code;
+      fnv = Math.imul(fnv, 0x01000193) >>> 0;
+      djb2 = (Math.imul(djb2, 33) + code) >>> 0;
+    }
+    return `${fnv.toString(36)}-${djb2.toString(36)}-${content.length.toString(36)}`;
   }
 
   private calculateMetrics(content: string) {
@@ -187,6 +224,7 @@ class AnalysisEngineImpl implements AnalysisEngine {
 
   clearCache(): void {
     this.cache.clear();
+    this.cacheKeys.clear();
   }
 
   getSummary(): {

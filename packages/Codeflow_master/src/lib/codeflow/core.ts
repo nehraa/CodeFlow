@@ -10,6 +10,11 @@ import type {
   Conflict,
   Issue,
 } from '@/types/codeflow-core';
+import {
+  blueprintToJson,
+  blueprintToMarkdown,
+  blueprintToYaml,
+} from '@/types/codeflow-core';
 
 // Re-export types
 export type { BlueprintNode, AnalysisResult, RepositoryAnalysis, BlueprintSpec, Conflict };
@@ -148,9 +153,8 @@ export async function exportBlueprint(
   format: 'json' | 'yaml' | 'markdown' = 'json'
 ): Promise<string> {
   // Always use local implementation - the npm package requires project metadata
-  if (format === 'json') return JSON.stringify(nodes, null, 2);
-  if (format === 'markdown') {
-    return nodes.map(n => `## ${n.label}\n${n.description || ''}`).join('\n\n');
-  }
-  return JSON.stringify(nodes);
+  if (format === 'json') return blueprintToJson(nodes);
+  if (format === 'markdown') return blueprintToMarkdown(nodes);
+  if (format === 'yaml') return blueprintToYaml(nodes);
+  return blueprintToJson(nodes);
 }

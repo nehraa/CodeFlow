@@ -57,7 +57,9 @@ class DigitalTwinEngineImpl implements DigitalTwinEngine {
 
   createSnapshot(label?: string): TwinSnapshot {
     const snapshot: TwinSnapshot = {
-      id: `snapshot-${Date.now()}`,
+      // The random suffix disambiguates snapshots that are created within the
+      // same millisecond, exactly like the node ids above.
+      id: `snapshot-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       timestamp: Date.now(),
       state: this.captureState(),
       label,

@@ -30,9 +30,21 @@ import type { Node, Edge } from '@xyflow/react';
 import type { CanvasState } from '@/types/codeflow-canvas';
 
 // Canvas state management store
+
+/**
+ * Setters accept either a plain value or an updater function. The updater form
+ * is what keeps concurrent mutations safe: `set` is given a function, so the
+ * next value is derived from the *live* store state at call time instead of
+ * from a render-time snapshot that may already be stale.
+ */
+type NodesUpdater = Node[] | ((prev: Node[]) => Node[]);
+type EdgesUpdater = Edge[] | ((prev: Edge[]) => Edge[]);
+
 interface ExtendedCanvasState extends CanvasState {
   history: { nodes: Node[]; edges: Edge[] }[];
   historyIndex: number;
+  setNodes: (nodes: NodesUpdater) => void;
+  setEdges: (edges: EdgesUpdater) => void;
   addToHistory: () => void;
   undo: () => void;
   redo: () => void;
@@ -48,13 +60,17 @@ export const useCanvasStore = create<ExtendedCanvasState>((set, get) => ({
   history: [],
   historyIndex: -1,
 
-  setNodes: (nodes: Node[]) => {
-    set({ nodes });
+  setNodes: (nodes: NodesUpdater) => {
+    set((state) => ({
+      nodes: typeof nodes === 'function' ? nodes(state.nodes) : nodes,
+    }));
     get().addToHistory();
   },
 
-  setEdges: (edges: Edge[]) => {
-    set({ edges });
+  setEdges: (edges: EdgesUpdater) => {
+    set((state) => ({
+      edges: typeof edges === 'function' ? edges(state.edges) : edges,
+    }));
     get().addToHistory();
   },
 
@@ -114,29 +130,31 @@ export const useCanvasStore = create<ExtendedCanvasState>((set, get) => ({
 export function useCanvasActions() {
   const store = useCanvasStore();
 
+  // Every mutation below is expressed as an updater function so that it is
+  // evaluated against the live store state at call time. Reading `store.nodes`
+  // directly would use the render-time snapshot, which silently drops earlier
+  // mutations whenever two changes are batched into the same tick/act().
   return {
     addNode: (node: Node) => {
-      store.setNodes([...store.nodes, node]);
+      store.setNodes((prev) => [...prev, node]);
     },
     removeNode: (nodeId: string) => {
-      store.setNodes(store.nodes.filter((n) => n.id !== nodeId));
+      store.setNodes((prev) => prev.filter((n) => n.id !== nodeId));
     },
     updateNode: (nodeId: string, updates: Partial<Node>) => {
-      store.setNodes(
-        store.nodes.map((n) =>
-          n.id === nodeId ? { ...n, ...updates } : n
-        )
+      store.setNodes((prev) =>
+        prev.map((n) => (n.id === nodeId ? { ...n, ...updates } : n))
       );
     },
     addEdge: (edge: Edge) => {
-      store.setEdges([...store.edges, edge]);
+      store.setEdges((prev) => [...prev, edge]);
     },
     removeEdge: (edgeId: string) => {
-      store.setEdges(store.edges.filter((e) => e.id !== edgeId));
+      store.setEdges((prev) => prev.filter((e) => e.id !== edgeId));
     },
     clearCanvas: () => {
-      store.setNodes([]);
-      store.setEdges([]);
+      store.setNodes(() => []);
+      store.setEdges(() => []);
     },
     fitView: () => {
       // This would typically call React Flow's fitView method

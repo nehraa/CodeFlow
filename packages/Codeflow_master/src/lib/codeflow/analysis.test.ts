@@ -124,14 +124,27 @@ describe('getAnalysisEngine', () => {
       expect(report.suggestions?.find((s) => s.type === 'refactor')?.effort).toBe('high');
     });
 
-    it('caches the report by file path, so a later call with different content returns the first report', async () => {
+    it('re-analyses the file when its content changed', async () => {
       const engine = getAnalysisEngine();
-      const path = 'src/unique-cached-file.ts';
+      const path = 'src/unique-changed-content.ts';
 
       const first = await engine.analyzeFile(path, 'const a = 1;\nconst b = 2;\nconst c = 3;');
       const second = await engine.analyzeFile(path, 'const a = 1;');
 
-      expect(second.metrics.lines).toBe(first.metrics.lines);
+      expect(second.metrics.lines).toBe(1);
+      expect(second).not.toBe(first);
+    });
+
+    it('reuses the cached report when the content did not change', async () => {
+      const engine = getAnalysisEngine();
+      const path = 'src/unique-unchanged-content.ts';
+      const content = 'const a = 1;\nconst b = 2;';
+
+      const first = await engine.analyzeFile(path, content);
+      const second = await engine.analyzeFile(path, content);
+
+      expect(second).toBe(first);
+      expect(second.metrics.lines).toBe(2);
     });
   });
 
@@ -184,6 +197,19 @@ describe('getAnalysisEngine', () => {
       const report = await engine.analyzeFile(path, 'const a = 1;');
 
       expect(report.metrics.lines).toBe(1);
+    });
+
+    it('computes a fresh report for unchanged content once the cache is cleared', async () => {
+      const engine = getAnalysisEngine();
+      const path = 'src/unique-cache-clear-same-content.ts';
+      const content = 'const a = 1;\nconst b = 2;';
+
+      const before = await engine.analyzeFile(path, content);
+      engine.clearCache();
+      const after = await engine.analyzeFile(path, content);
+
+      expect(after.metrics.lines).toBe(2);
+      expect(after).not.toBe(before);
     });
 
     it('does not remove the entries from the results list', async () => {

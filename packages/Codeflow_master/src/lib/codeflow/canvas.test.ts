@@ -291,18 +291,49 @@ describe('useCanvasActions', () => {
     expect(useCanvasStore.getState().nodes.map((n) => n.id)).toEqual(['keep']);
   });
 
-  it('uses the store snapshot captured at render time within a single batch', () => {
-    // useCanvasActions closes over the store snapshot from the render that
-    // produced it, so two mutations batched into one act() both read the same
-    // stale node list and the second one replaces the first.
+  it('preserves both mutations when two changes are batched into one act()', () => {
+    // The actions resolve their next value against the live store state at
+    // call time, so batching two mutations into a single act() no longer lets
+    // the second one overwrite the first.
     const { result } = renderHook(() => useCanvasActions());
 
     act(() => {
       result.current.addNode(makeNode('keep'));
-      result.current.addNode(makeNode('drop'));
+      result.current.addNode(makeNode('also-keep'));
     });
 
-    expect(useCanvasStore.getState().nodes.map((n) => n.id)).toEqual(['drop']);
+    expect(useCanvasStore.getState().nodes.map((n) => n.id)).toEqual([
+      'keep',
+      'also-keep',
+    ]);
+  });
+
+  it('applies an update to a node batched with an add in one act()', () => {
+    const { result } = renderHook(() => useCanvasActions());
+
+    act(() => {
+      result.current.addNode(makeNode('first'));
+      result.current.addNode(makeNode('second'));
+      result.current.updateNode('first', { position: { x: 7, y: 9 } });
+    });
+
+    const nodes = useCanvasStore.getState().nodes;
+    expect(nodes.map((n) => n.id)).toEqual(['first', 'second']);
+    expect(nodes.find((n) => n.id === 'first')?.position).toEqual({ x: 7, y: 9 });
+  });
+
+  it('preserves both edges when two edge changes are batched into one act()', () => {
+    const { result } = renderHook(() => useCanvasActions());
+
+    act(() => {
+      result.current.addEdge(makeEdge('e-keep'));
+      result.current.addEdge(makeEdge('e-also-keep'));
+    });
+
+    expect(useCanvasStore.getState().edges.map((e) => e.id)).toEqual([
+      'e-keep',
+      'e-also-keep',
+    ]);
   });
 
   it('updates a node in place, keeping its id', () => {

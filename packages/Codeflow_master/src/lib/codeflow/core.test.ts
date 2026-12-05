@@ -10,6 +10,136 @@ const makeNode = (id: string, label: string, description?: string): BlueprintNod
   description,
 });
 
+/**
+ * A node as produced by the real @abhinav2203/codeflow-core package, which
+ * uses kind/name/summary instead of the IDE-local type/label/description.
+ */
+const makeCoreNode = (id: string, name: string, summary: string): BlueprintNode =>
+  ({ id, kind: 'module', name, summary } as unknown as BlueprintNode);
+
+// ── A minimal YAML reader ──────────────────────────────────────────────────
+// The package must not take a YAML dependency just to test its own exporter,
+// so this reads back the subset the exporter emits: a block mapping of node
+// id -> mapping of fields, with collection values in inline flow style.
+// Anything it does not understand throws, so an invalid document fails the
+// test rather than being silently accepted.
+
+type YamlValue = string | number | boolean | null | YamlValue[] | { [key: string]: YamlValue };
+
+const unquote = (text: string): string => {
+  if (text.length >= 2 && text.startsWith('"') && text.endsWith('"')) {
+    return text
+      .slice(1, -1)
+      .replace(/\\"/g, '"')
+      .replace(/\\n/g, '\n')
+      .replace(/\\t/g, '\t')
+      .replace(/\\\\/g, '\\');
+  }
+  return text;
+};
+
+const splitTopLevel = (text: string, separator: string): string[] => {
+  const parts: string[] = [];
+  let depth = 0;
+  let quoted = false;
+  let current = '';
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (quoted) {
+      current += char;
+      if (char === '"' && text[i - 1] !== '\\') quoted = false;
+      continue;
+    }
+    if (char === '"') {
+      quoted = true;
+      current += char;
+      continue;
+    }
+    if (char === '{' || char === '[') depth++;
+    if (char === '}' || char === ']') depth--;
+    if (char === separator && depth === 0) {
+      parts.push(current);
+      current = '';
+      continue;
+    }
+    current += char;
+  }
+  parts.push(current);
+  return parts;
+};
+
+const parseScalar = (text: string): YamlValue => {
+  const trimmed = text.trim();
+  if (trimmed.startsWith('"')) return unquote(trimmed);
+  if (trimmed === 'true') return true;
+  if (trimmed === 'false') return false;
+  if (trimmed === 'null') return null;
+  if (/^-?\d+(\.\d+)?$/.test(trimmed)) return Number(trimmed);
+  return trimmed;
+};
+
+const parseFlow = (text: string): YamlValue => {
+  const trimmed = text.trim();
+  if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+    const inner = trimmed.slice(1, -1).trim();
+    const mapping: { [key: string]: YamlValue } = {};
+    if (!inner) return mapping;
+    for (const part of splitTopLevel(inner, ',')) {
+      const index = part.indexOf(':');
+      mapping[unquote(part.slice(0, index).trim())] = parseFlow(part.slice(index + 1));
+    }
+    return mapping;
+  }
+  if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+    const inner = trimmed.slice(1, -1).trim();
+    if (!inner) return [];
+    return splitTopLevel(inner, ',').map(entry => parseFlow(entry));
+  }
+  return parseScalar(trimmed);
+};
+
+const splitKey = (text: string): { key: string; value: string } => {
+  const trimmed = text.trim();
+  if (trimmed.startsWith('"')) {
+    let index = 1;
+    while (index < trimmed.length) {
+      if (trimmed[index] === '"' && trimmed[index - 1] !== '\\') break;
+      index++;
+    }
+    return {
+      key: unquote(trimmed.slice(0, index + 1)),
+      value: trimmed.slice(index + 1).replace(/^:\s*/, ''),
+    };
+  }
+  const index = trimmed.indexOf(':');
+  return { key: trimmed.slice(0, index).trim(), value: trimmed.slice(index + 1).trim() };
+};
+
+const parseYaml = (source: string): Record<string, Record<string, YamlValue>> => {
+  const document: Record<string, Record<string, YamlValue>> = {};
+  let current: Record<string, YamlValue> | null = null;
+
+  for (const line of source.split('\n')) {
+    if (line.trim() === '') continue;
+    const indent = line.length - line.trimStart().length;
+    const trimmed = line.trim();
+
+    if (indent === 0) {
+      if (!trimmed.endsWith(':')) throw new Error(`expected a mapping key, got "${trimmed}"`);
+      const key = unquote(trimmed.slice(0, -1).trim());
+      current = {};
+      document[key] = current;
+      continue;
+    }
+
+    if (!current) throw new Error(`field "${trimmed}" appeared before any node`);
+    const { key, value } = splitKey(trimmed);
+    current[key] = parseFlow(value);
+  }
+
+  return document;
+};
+
 describe('exportBlueprint', () => {
   describe('json format', () => {
     it('produces parseable JSON', async () => {
@@ -60,15 +190,87 @@ describe('exportBlueprint', () => {
 
       expect(output).toBe('## Auth\nFirst\n\n## Billing\nSecond');
     });
+
+    it('falls back to name and summary for a real core node', async () => {
+      const nodes = [makeCoreNode('n1', 'Auth', 'Handles authentication')];
+
+      const output = await exportBlueprint(nodes, 'markdown');
+
+      expect(output).toContain('Auth');
+      expect(output).toContain('Handles authentication');
+      expect(output).not.toContain('undefined');
+    });
   });
 
   describe('yaml format', () => {
-    it('falls back to compact JSON rather than emitting YAML', async () => {
-      const nodes = [makeNode('n1', 'Auth')];
+    it('emits YAML rather than JSON', async () => {
+      const nodes = [makeNode('n1', 'Auth', 'Handles authentication')];
 
       const output = await exportBlueprint(nodes, 'yaml');
 
-      expect(output).toBe(JSON.stringify(nodes));
+      expect(output).not.toBe(JSON.stringify(nodes));
+      expect(() => JSON.parse(output)).toThrow();
+      expect(output).toContain('n1:');
+    });
+
+    it('round-trips the node id, kind and name', async () => {
+      const nodes = [makeNode('n1', 'Auth', 'Handles authentication')];
+
+      const output = await exportBlueprint(nodes, 'yaml');
+
+      const document = parseYaml(output);
+      expect(Object.keys(document)).toEqual(['n1']);
+      expect(document.n1.id).toBe('n1');
+      expect(document.n1.kind).toBe('module');
+      expect(document.n1.name).toBe('Auth');
+      expect(document.n1.summary).toBe('Handles authentication');
+    });
+
+    it('emits the real core field names for a real core node', async () => {
+      const nodes = [makeCoreNode('n1', 'Auth', 'Handles authentication')];
+
+      const output = await exportBlueprint(nodes, 'yaml');
+
+      const document = parseYaml(output);
+      expect(document.n1.id).toBe('n1');
+      expect(document.n1.kind).toBe('module');
+      expect(document.n1.name).toBe('Auth');
+      expect(document.n1.summary).toBe('Handles authentication');
+      expect(output).not.toContain('undefined');
+    });
+
+    it('writes one block per node', async () => {
+      const nodes = [makeNode('n1', 'Auth'), makeNode('n2', 'Billing')];
+
+      const output = await exportBlueprint(nodes, 'yaml');
+
+      const document = parseYaml(output);
+      expect(Object.keys(document)).toEqual(['n1', 'n2']);
+      expect(document.n2.name).toBe('Billing');
+    });
+
+    it('renders position and data as inline flow collections', async () => {
+      const nodes: BlueprintNode[] = [
+        { id: 'n1', type: 'module', label: 'Auth', position: { x: 10, y: 20 }, data: { owner: 'core' } },
+      ];
+
+      const output = await exportBlueprint(nodes, 'yaml');
+
+      const document = parseYaml(output);
+      expect(document.n1.position).toEqual({ x: 10, y: 20 });
+      expect(document.n1.data).toEqual({ owner: 'core' });
+    });
+
+    it('quotes values that YAML would otherwise coerce to another type', async () => {
+      const nodes: BlueprintNode[] = [
+        { id: 'n1', type: 'module', label: 'yes', description: '123' },
+      ];
+
+      const output = await exportBlueprint(nodes, 'yaml');
+
+      const document = parseYaml(output);
+      expect(document.n1.name).toBe('yes');
+      expect(document.n1.summary).toBe('123');
     });
   });
 });

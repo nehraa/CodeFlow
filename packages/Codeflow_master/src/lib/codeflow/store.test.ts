@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { createProjectStore, getSessionStorage, useSessionStore } from './store';
 import type { PendingApproval } from '@/types/codeflow-store';
@@ -318,6 +318,35 @@ describe('getSessionStorage', () => {
 
     expect(storage.load('a')).toBe('value-a');
     expect(storage.load('b')).toBe('value-b');
+  });
+
+  it('returns null for a corrupt value instead of throwing', () => {
+    const storage = getSessionStorage();
+    window.sessionStorage.setItem('corrupt', '{not valid json');
+
+    expect(() => storage.load('corrupt')).not.toThrow();
+    expect(storage.load('corrupt')).toBeNull();
+  });
+
+  it('returns null for a value that is not valid JSON', () => {
+    const storage = getSessionStorage();
+    window.sessionStorage.setItem('corrupt', 'undefined');
+
+    expect(storage.load('corrupt')).toBeNull();
+  });
+
+  it('does not swallow errors raised while saving', () => {
+    const storage = getSessionStorage();
+    const setItem = jest.spyOn(Storage.prototype, 'setItem');
+    setItem.mockImplementation(() => {
+      throw new Error('quota exceeded');
+    });
+
+    try {
+      expect(() => storage.save('key', { a: 1 })).toThrow('quota exceeded');
+    } finally {
+      setItem.mockRestore();
+    }
   });
 
   it('does not throw when removing a key that does not exist', () => {
