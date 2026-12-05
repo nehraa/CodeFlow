@@ -5,6 +5,7 @@ import type {
   CodeContract
 } from "@abhinav2203/codeflow-core/schema";
 import { emptyContract } from "@abhinav2203/codeflow-core/schema";
+import { matchBulletBody, matchHeadingBody } from "./line-patterns.js";
 import { createNode, createNodeId, dedupeEdges, mergeContracts, mergeSourceRefs } from "./utils.js";
 
 type PrdSection = {
@@ -24,8 +25,6 @@ type PrdParseResult = {
   warnings: string[];
 };
 
-const HEADING_PATTERN = /^#{1,6}\s+(.+)$/;
-const BULLET_PATTERN = /^[-*+]\s+(.*)$/;
 const WORKFLOW_PATTERN = /(.+?)\s*->\s*(.+)/;
 const API_PATTERN = /^(GET|POST|PUT|PATCH|DELETE)\s+([^\s]+)/i;
 const SIGNATURE_PATTERN =
@@ -69,12 +68,11 @@ const titleToKind = (title: string): BlueprintNodeKind | null => {
   return null;
 };
 
-const normalizeLine = (line: string): string =>
-  line
-    .trim()
-    .replace(/^\d+\.\s+/, "")
-    .replace(BULLET_PATTERN, "$1")
-    .trim();
+const normalizeLine = (line: string): string => {
+  const withoutNumbering = line.trim().replace(/^\d+\.\s+/, "");
+  const bulletBody = matchBulletBody(withoutNumbering);
+  return (bulletBody === null ? withoutNumbering : bulletBody).trim();
+};
 
 /**
  * Detect the fence that a line opens, if any.
@@ -138,14 +136,14 @@ const parseSections = (prdText: string): PrdSection[] => {
       continue;
     }
 
-    const headingMatch = rawLine.match(HEADING_PATTERN);
+    const headingBody = matchHeadingBody(rawLine);
 
-    if (headingMatch) {
+    if (headingBody !== null) {
       if (current.lines.length > 0 || sections.length === 0) {
         sections.push(current);
       }
 
-      current = { title: headingMatch[1].trim(), lines: [] };
+      current = { title: headingBody.trim(), lines: [] };
       continue;
     }
 

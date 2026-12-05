@@ -11,6 +11,7 @@ import type {
   CodeContract
 } from "../schema/index.js";
 import { emptyContract } from "../schema/index.js";
+import { matchPagePath, matchRoutePath } from "../internal/line-patterns.js";
 import { createNode, createNodeId, dedupeEdges, mergeContracts, mergeDesignCalls, toPosixPath } from "../internal/utils.js";
 
 type RepoGraphPart = Omit<BlueprintGraph, "projectName" | "mode" | "generatedAt">;
@@ -142,24 +143,24 @@ const isIncludedFile = (repoPath: string, filePath: string): boolean => {
 
 const buildRoutePath = (relativePath: string): string => {
   const normalized = relativePath.replace(/^src\//, "");
-  const match = normalized.match(/app\/api\/(.+)\/route\.(ts|tsx|js|jsx)$/);
+  const routePath = matchRoutePath(normalized);
 
-  if (!match) {
+  if (routePath === null) {
     return normalized;
   }
 
-  return `/api/${match[1].replace(/\/index$/, "")}`;
+  return `/api/${routePath.replace(/\/index$/, "")}`;
 };
 
 const buildScreenName = (relativePath: string): string => {
   const normalized = relativePath.replace(/^src\//, "");
-  const match = normalized.match(/app\/(.+)\/page\.(ts|tsx|js|jsx)$/);
+  const pagePath = matchPagePath(normalized);
 
-  if (!match) {
+  if (pagePath === null) {
     return "Home Screen";
   }
 
-  const routePath = `/${match[1].replace(/\/index$/, "")}`;
+  const routePath = `/${pagePath.replace(/\/index$/, "")}`;
   return routePath === "/" ? "Home Screen" : `${routePath} Screen`;
 };
 
