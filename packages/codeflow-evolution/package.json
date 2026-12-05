@@ -31,7 +31,8 @@
   },
   "dependencies": {
     "@abhinav2203/codeflow-core": "^1.1.7",
-    "dotenv": "^16.0.0"
+    "dotenv": "^16.0.0",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

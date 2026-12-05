@@ -44,6 +44,9 @@ jobs:
       #     ├── codeflow-canvas
       #     ├── codeflow-evolution
       #     └── codeflow-master (consumes all of the above + CodeRag)
+      #
+      # CodeRag is built before the packages that consume its types
+      # (codeflow-canvas, codeflow-versioning, codeflow-master).
       - name: Build packages in dependency order
         run: |
           set -euo pipefail
@@ -55,11 +58,11 @@ jobs:
             codeflow-mcp \
             codeflow-execution \
             codeflow-dtwin \
+            CodeRag \
             codeflow-canvas \
             codeflow-evolution \
             codeflow-versioning \
             codeflow-agent \
-            CodeRag \
             codeflow-master
           do
             echo "::group::build $pkg"
@@ -109,6 +112,11 @@ jobs:
       - name: Secret scan
         run: |
           pnpm secrets:scan
+
+      # A package that imports a module it does not declare works locally by
+      # way of a hoisted copy and fails in CI, where the install is isolated.
+      - name: Check for undeclared imports
+        run: python3 scripts/check-undeclared-imports.py
 
   codeql:
     name: Analyze (${{ matrix.language }})
