@@ -61,7 +61,7 @@
     "vitest": "^3.0.0"
   },
   "peerDependencies": {
-    "next": "^16.0.0",
+    "next": "^15.0.0 || ^16.0.0",
     "react": "^18 || ^19",
     "react-dom": "^18 || ^19"
   }

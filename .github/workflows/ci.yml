@@ -104,13 +104,39 @@ jobs:
       # dist/ is committed to this repository, so a stale dist/ means the
       # published artifact does not match the source. Rebuilding and diffing
       # catches that before it reaches npm.
+      # Two things can go wrong here, and `git diff` only catches the first:
+      # a committed file that the build no longer produces, and a file the
+      # build produces that was never committed. The second is the one that
+      # silently ships a broken package - the entry point exists in the
+      # exports map but is missing from the published tarball.
       - name: Verify committed dist/ matches source
         run: |
           set -euo pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
           if ! git diff --exit-code -- 'packages/*/dist'; then
             echo "::error::Committed dist/ is stale. Run 'pnpm -r build' and commit the result."
             git diff --stat -- 'packages/*/dist'
+            exit 1
+          fi
+
+          # Files the build produced that are not in the index. `dist` is
+          # gitignored, so a new build output has to be added explicitly.
+          #
+          # Only the packages that commit dist/ are checked. codeflow-core,
+          # CodeRag and the IDE build their output at publish time instead,
+          # so their dist/ is deliberately absent from the repository.
+          dist_paths=()
+          for pkg in codeflow-store codeflow-prd codeflow-analysis codeflow-mcp \
+                      codeflow-execution codeflow-dtwin codeflow-canvas \
+                      codeflow-evolution codeflow-versioning codeflow-agent; do
+            dist_paths+=(":(glob)packages/$pkg/dist/**")
+          done
+
+          untracked="$(git ls-files --others --ignored --exclude-standard -- "${dist_paths[@]}")"
+          if [[ -n "$untracked" ]]; then
+            echo "::error::Built dist/ files are not committed. Run 'git add -f packages/*/dist' and commit."
+            echo "$untracked"
             exit 1
           fi
 
@@ -123,6 +149,12 @@ jobs:
       # packages/, which differs from the npm package name for two of them.
       - name: Check CI package paths
         run: python3 scripts/check-ci-package-paths.py
+
+      # A package can declare an entry point in its exports map that the
+      # build never produces. TypeScript compiles fine and the failure only
+      # shows up in the installed package, as ERR_MODULE_NOT_FOUND.
+      - name: Check declared exports resolve
+        run: node scripts/check-exports-resolve.mjs
 
       # gitleaks is not preinstalled on the runner image, so the repo's
       # `pnpm secrets:scan` script fails with "gitleaks: not found".
