@@ -136,7 +136,7 @@ class AgentOrchestratorImpl implements AgentOrchestrator {
   async terminateAgent(agentId: string): Promise<void> {
     const agent = this.agents.get(agentId);
     if (agent) {
-      agent.status = 'idle';
+      agent.status = 'terminated';
       agent.progress = 0;
       this.emit({
         type: 'status_change',
@@ -148,7 +148,7 @@ class AgentOrchestratorImpl implements AgentOrchestrator {
 
   async terminateAll(): Promise<void> {
     for (const agent of this.agents.values()) {
-      agent.status = 'idle';
+      agent.status = 'terminated';
       agent.progress = 0;
     }
     this.emit({

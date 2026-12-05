@@ -49,6 +49,16 @@ export interface AnalysisEngine {
   analyzeProject(projectPath: string): Promise<CodeMetrics>;
   getResults(): AnalysisReport[];
   clearCache(): void;
+  /**
+   * Registers a listener that is called whenever the engine's state
+   * changes. Returns an unsubscribe function.
+   */
+  subscribe(listener: () => void): () => void;
+  /**
+   * Monotonic counter bumped on every state change. `useAnalysis` reads it
+   * so a subscribed component re-renders when a report arrives.
+   */
+  getVersion(): number;
   getSummary(): {
     totalFiles: number;
     totalIssues: number;

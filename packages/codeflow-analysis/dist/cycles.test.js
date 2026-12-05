@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectCycles, hasCycles } from "./cycles";
+import { detectCycles, hasCycles } from "./cycles.js";
 import { emptyContract } from "@abhinav2203/codeflow-core/schema";
 const node = (id) => ({
     id,

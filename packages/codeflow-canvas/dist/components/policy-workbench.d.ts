@@ -1,2 +1,2 @@
-export declare function PolicyWorkbench(): import("react/jsx-runtime").JSX.Element;
+export declare function PolicyWorkbench(): import("react").JSX.Element;
 //# sourceMappingURL=policy-workbench.d.ts.map

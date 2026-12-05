@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectDrift, healGraph } from "./refactor";
+import { detectDrift, healGraph } from "./refactor.js";
 import { emptyContract } from "@abhinav2203/codeflow-core/schema";
 // ── Fixtures ───────────────────────────────────────────────────────────────
 const makeNode = (id, overrides = {}) => {

@@ -1,34 +1,36 @@
-import type { BlueprintGraph } from "@abhinav2203/codeflow-core/schema";
-
-export const minimalBlueprint: BlueprintGraph = {
-  projectName: "Minimal Blueprint",
-  phase: "spec",
-  nodes: [
+{
+  "projectName": "Minimal Blueprint",
+  "mode": "essential",
+  "phase": "spec",
+  "generatedAt": "2026-03-14T00:00:00.000Z",
+  "nodes": [
     {
-      id: "node-function-1",
-      kind: "function",
-      name: "hello",
-      summary: "Say hello",
-      path: "src/hello.ts",
-      signature: "hello(name: string): string",
-      contract: {
-        inputs: [{ name: "name", type: "string", description: "Name to greet" }],
-        outputs: [{ name: "greeting", type: "string", description: "Greeting message" }],
-        responsibilities: ["Return a greeting"],
-        dependencies: [],
-        methods: [],
-        attributes: [],
-        calls: [],
-        sideEffects: [],
-        errors: [],
-        notes: [],
-        summary: "Say hello"
+      "id": "node-function-1",
+      "kind": "function",
+      "name": "hello",
+      "summary": "Say hello",
+      "path": "src/hello.ts",
+      "signature": "hello(name: string): string",
+      "contract": {
+        "summary": "Say hello",
+        "responsibilities": ["Return a greeting"],
+        "inputs": [{ "name": "name", "type": "string", "description": "Name to greet" }],
+        "outputs": [{ "name": "greeting", "type": "string", "description": "Greeting message" }],
+        "attributes": [],
+        "methods": [],
+        "calls": [],
+        "sideEffects": [],
+        "errors": [],
+        "dependencies": [],
+        "notes": []
       },
-      sourceRefs: [{ kind: "file", path: "src/hello.ts", section: "hello" }],
-      generatedRefs: [],
-      traceRefs: []
+      "sourceRefs": [{ "kind": "repo", "path": "src/hello.ts", "symbol": "hello" }],
+      "generatedRefs": [],
+      "traceRefs": [],
+      "status": "spec_only"
     }
   ],
-  edges: [],
-  workflows: []
-};
+  "edges": [],
+  "workflows": [],
+  "warnings": []
+}

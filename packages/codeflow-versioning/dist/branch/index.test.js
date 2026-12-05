@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { createBranchId, createBranch, diffBranches } from "./index";
+import { createBranchId, createBranch, diffBranches } from "./index.js";
 // Full contract shape to satisfy required fields
 const makeContract = (overrides = {}) => ({
     summary: "",

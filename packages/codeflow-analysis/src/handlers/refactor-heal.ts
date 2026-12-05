@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+// Native Response.json() keeps this package framework-agnostic:
+// no `next` peer dependency is required to build or run these handlers.
 
-import { detectDrift, healGraph } from "../refactor";
+import { detectDrift, healGraph } from "../refactor.js";
 import { blueprintGraphSchema } from "@abhinav2203/codeflow-core/schema";
 
 /**
@@ -14,15 +15,15 @@ import { blueprintGraphSchema } from "@abhinav2203/codeflow-core/schema";
  *
  * Returns both the detection report and the healed graph.
  */
-export async function POST(request: Request) {
+export async function POST(request: Request): Promise<Response> {
   try {
     const graph = blueprintGraphSchema.parse(await request.json());
     const report = detectDrift(graph);
     const result = healGraph(graph, report);
 
-    return NextResponse.json({ report, result });
+    return Response.json({ report, result });
   } catch (error) {
-    return NextResponse.json(
+    return Response.json(
       {
         error: error instanceof Error ? error.message : "Failed to heal architectural drift.",
       },

@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 /**
  * POST /api/refactor/detect
  *
@@ -7,9 +6,5 @@ import { NextResponse } from "next/server";
  * Returns a {@link RefactorReport} describing all detected drift issues:
  * broken edges, missing edges, and signature drift.
  */
-export declare function POST(request: Request): Promise<NextResponse<{
-    report: import("..").RefactorReport;
-}> | NextResponse<{
-    error: string;
-}>>;
+export declare function POST(request: Request): Promise<Response>;
 //# sourceMappingURL=refactor-detect.d.ts.map

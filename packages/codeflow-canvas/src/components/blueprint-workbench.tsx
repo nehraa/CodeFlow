@@ -1,7 +1,6 @@
 "use client";
 
 import type { QueryResult } from "@abhinav2203/coderag";
-import { z } from "zod";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
@@ -106,7 +105,7 @@ type MetricsResponse = {
   error?: string;
 };
 
-const tracesSchema = z.array(traceSpanSchema);
+const tracesSchema = traceSpanSchema.array();
 
 const maskApiKey = (value: string) => {
   const trimmed = value.trim();

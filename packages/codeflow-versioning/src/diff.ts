@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { diffBranches } from "./branch/index";
+import { diffBranches } from "./branch/index.js";
 import {
   blueprintGraphSchema,
   type BlueprintGraph,

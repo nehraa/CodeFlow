@@ -1,19 +1,46 @@
 {
   "name": "@abhinav2203/codeflow-versioning",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./branch": { "types": "./dist/branch/index.d.ts", "default": "./dist/branch/index.js" },
-    "./store": { "types": "./dist/store/index.d.ts", "default": "./dist/store/index.js" },
-    "./reasoning": { "types": "./dist/reasoning/index.d.ts", "default": "./dist/reasoning/index.js" },
-    "./coderag": { "types": "./dist/coderag/index.d.ts", "default": "./dist/coderag/index.js" },
-    "./observability": { "types": "./dist/observability/index.d.ts", "default": "./dist/observability/index.js" },
-    "./risk": { "types": "./dist/risk/index.d.ts", "default": "./dist/risk/index.js" },
-    "./diff": { "types": "./dist/diff.d.ts", "default": "./dist/diff.js" },
-    "./tools": { "types": "./dist/tools.d.ts", "default": "./dist/tools.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./branch": {
+      "types": "./dist/branch/index.d.ts",
+      "default": "./dist/branch/index.js"
+    },
+    "./store": {
+      "types": "./dist/store/index.d.ts",
+      "default": "./dist/store/index.js"
+    },
+    "./reasoning": {
+      "types": "./dist/reasoning/index.d.ts",
+      "default": "./dist/reasoning/index.js"
+    },
+    "./coderag": {
+      "types": "./dist/coderag/index.d.ts",
+      "default": "./dist/coderag/index.js"
+    },
+    "./observability": {
+      "types": "./dist/observability.d.ts",
+      "default": "./dist/observability.js"
+    },
+    "./risk": {
+      "types": "./dist/risk.d.ts",
+      "default": "./dist/risk.js"
+    },
+    "./diff": {
+      "types": "./dist/diff.d.ts",
+      "default": "./dist/diff.js"
+    },
+    "./tools": {
+      "types": "./dist/tools.d.ts",
+      "default": "./dist/tools.js"
+    }
   },
   "scripts": {
     "check": "tsc --noEmit",
@@ -22,9 +49,9 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@abhinav2203/codeflow-core": "^1.1.5",
-    "@abhinav2203/codeflow-store": "^1.0.14",
-    "@abhinav2203/coderag": "^0.2.1",
+    "@abhinav2203/codeflow-core": "^1.1.7",
+    "@abhinav2203/codeflow-store": "^1.0.17",
+    "@abhinav2203/coderag": "^1.3.4",
     "uuid": "^11.0.0",
     "zod": "^3.0.0"
   },

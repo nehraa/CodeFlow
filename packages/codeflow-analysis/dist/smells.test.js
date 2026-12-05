@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectSmells } from "./smells";
+import { detectSmells } from "./smells.js";
 import { emptyContract } from "@abhinav2203/codeflow-core/schema";
 const node = (id, kind = "module", contractOverrides = {}) => ({
     id,

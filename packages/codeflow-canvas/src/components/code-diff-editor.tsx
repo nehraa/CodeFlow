@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 
-import dynamic from "next/dynamic";
+import dynamic from "next/dynamic.js";
 import type * as Monaco from "monaco-editor";
 
 import { prepareMonaco, toMonacoPath } from "./monaco-setup.js";

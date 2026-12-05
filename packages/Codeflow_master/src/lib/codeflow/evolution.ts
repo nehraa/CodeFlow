@@ -2,6 +2,7 @@
  * codeflow-evolution wrapper
  * Genetic algorithm for architecture evolution with AI-powered ghost nodes
  */
+import { useSyncExternalStore } from 'react';
 import type {
   GhostNode,
   Genotype,
@@ -28,6 +29,7 @@ class EvolutionEngineImpl implements EvolutionEngine {
   private running: boolean = false;
   private fitnessFunction: ((node: GhostNode) => number) | undefined;
   private updateListeners: ((event: any) => void)[] = [];
+  private version = 0;
 
   async initialize(config?: Partial<EvolutionConfig>): Promise<void> {
     if (config) {
@@ -274,7 +276,16 @@ class EvolutionEngineImpl implements EvolutionEngine {
     };
   }
 
+  /**
+   * Monotonic counter bumped on every state change. `useEvolution` reads it
+   * so that a subscribed component re-renders when the population moves.
+   */
+  getVersion(): number {
+    return this.version;
+  }
+
   private emitUpdate(event: any): void {
+    this.version += 1;
     for (const listener of this.updateListeners) {
       listener(event);
     }
@@ -294,6 +305,16 @@ export function getEvolutionEngine(): EvolutionEngine {
 // React hook for evolution
 export function useEvolution() {
   const engine = getEvolutionEngine();
+
+  // The engine emits an event whenever the population or the generation
+  // counter changes. Reading that counter through useSyncExternalStore is
+  // what makes this a hook: without a subscription the component keeps the
+  // snapshot it took on its first render.
+  useSyncExternalStore(
+    (onStoreChange) => engine.onUpdate(onStoreChange),
+    () => engine.getVersion(),
+    () => engine.getVersion()
+  );
 
   return {
     population: engine.getPopulation(),

@@ -20,6 +20,6 @@ type CodeEditorProps = {
         retrievalDepth?: number;
     };
 };
-export declare function CodeEditor({ path, value, onChange, language, height, ariaLabel, readOnly, theme, onSave, revealTarget, completionContext }: CodeEditorProps): import("react/jsx-runtime").JSX.Element;
+export declare function CodeEditor({ path, value, onChange, language, height, ariaLabel, readOnly, theme, onSave, revealTarget, completionContext }: CodeEditorProps): import("react").JSX.Element;
 export {};
 //# sourceMappingURL=code-editor.d.ts.map

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { snapshotBranchReasoning, loadBranchReasoningHistory, summarizeReasoningForBranch } from "./index";
+import { snapshotBranchReasoning, loadBranchReasoningHistory, summarizeReasoningForBranch } from "./index.js";
 // Mock the store modules
 vi.mock("@abhinav2203/codeflow-store/checkpoint", () => ({
     recoverRun: vi.fn()

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { POST } from "../../../../handlers/metrics";
+import { POST } from "../../../../handlers/metrics.js";
 import type { BlueprintGraph } from "@abhinav2203/codeflow-core/schema";
 import { emptyContract } from "@abhinav2203/codeflow-core/schema";
 

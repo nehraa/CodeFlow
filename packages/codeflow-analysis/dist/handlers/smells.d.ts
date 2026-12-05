@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 /**
  * POST /api/analysis/smells
  *
@@ -8,20 +7,5 @@ import { NextResponse } from "next/server";
  * orphan-node, tight-coupling, unstable-dependency, and scattered-responsibility
  * detections along with an overall health score.
  */
-export declare function POST(request: Request): Promise<NextResponse<{
-    report: {
-        analyzedAt: string;
-        totalSmells: number;
-        smells: {
-            message: string;
-            code: string;
-            severity: "warning" | "info" | "critical";
-            suggestion: string;
-            nodeId?: string | undefined;
-        }[];
-        healthScore: number;
-    };
-}> | NextResponse<{
-    error: string;
-}>>;
+export declare function POST(request: Request): Promise<Response>;
 //# sourceMappingURL=smells.d.ts.map

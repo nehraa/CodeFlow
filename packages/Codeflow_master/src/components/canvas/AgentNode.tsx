@@ -5,19 +5,24 @@ import { Handle, Position, Node } from '@xyflow/react';
 import { motion } from 'framer-motion';
 import { Bot, Zap, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import type { AgentStatusValue } from '@/types/codeflow-agent';
 
 interface AgentNodeData extends Record<string, unknown> {
   label: string;
   description: string;
-  status?: 'ready' | 'running' | 'idle';
+  status?: 'ready' | AgentStatusValue;
   selected?: boolean;
 }
 
 export const AgentNode = memo(function AgentNode({ data, selected }: { data: AgentNodeData; selected?: boolean }) {
-  const statusColors = {
+  const statusColors: Record<'ready' | AgentStatusValue, string> = {
     ready: 'bg-emerald-500',
-    running: 'bg-amber-500 animate-pulse',
     idle: 'bg-slate-500',
+    initializing: 'bg-sky-500 animate-pulse',
+    running: 'bg-amber-500 animate-pulse',
+    completed: 'bg-emerald-500',
+    error: 'bg-red-500',
+    terminated: 'bg-zinc-600',
   };
 
   const status = data.status || 'idle';

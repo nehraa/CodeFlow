@@ -159,13 +159,15 @@ describe("getProposedPath", () => {
       warnings: [],
       workflows: [],
       edges: [
-        { id: "e1", from: "a", to: "b", kind: "dependency" },
-        { id: "e2", from: "b", to: "c", kind: "dependency" }
+        { from: "a", to: "b", kind: "calls", required: true, confidence: 1 },
+        { from: "b", to: "c", kind: "calls", required: true, confidence: 1 }
       ],
       nodes: [
-        { id: "a", kind: "function", name: "A", summary: "A", contract: { ...emptyContract(), summary: "A" }, sourceRefs: [], generatedRefs: [], traceRefs: [] },
+        // Declared in reverse dependency order on purpose: the topological sort
+        // (not declaration order) must place a -> b -> c.
+        { id: "c", kind: "function", name: "C", summary: "C", contract: { ...emptyContract(), summary: "C" }, sourceRefs: [], generatedRefs: [], traceRefs: [] },
         { id: "b", kind: "function", name: "B", summary: "B", contract: { ...emptyContract(), summary: "B" }, sourceRefs: [], generatedRefs: [], traceRefs: [] },
-        { id: "c", kind: "function", name: "C", summary: "C", contract: { ...emptyContract(), summary: "C" }, sourceRefs: [], generatedRefs: [], traceRefs: [] }
+        { id: "a", kind: "function", name: "A", summary: "A", contract: { ...emptyContract(), summary: "A" }, sourceRefs: [], generatedRefs: [], traceRefs: [] }
       ]
     };
     const tracker = trackGhostNodes(graphWithEdges);

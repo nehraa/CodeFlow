@@ -4,11 +4,12 @@ import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bot, Plus, X, GripVertical, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import type { AgentStatusValue } from '@/types/codeflow-agent';
 
 interface SubAgent {
   id: string;
   name: string;
-  status: 'idle' | 'running' | 'completed' | 'error';
+  status: AgentStatusValue;
   progress: number;
   message: string;
 }
@@ -107,11 +108,13 @@ function AgentCard({
   onUpdate: (id: string, updates: Partial<SubAgent>) => void;
   onRemove: (id: string) => void;
 }) {
-  const statusColors = {
+  const statusColors: Record<AgentStatusValue, string> = {
     idle: 'bg-slate-500',
+    initializing: 'bg-sky-500 animate-pulse',
     running: 'bg-amber-500 animate-pulse',
     completed: 'bg-emerald-500',
     error: 'bg-red-500',
+    terminated: 'bg-zinc-600',
   };
 
   return (

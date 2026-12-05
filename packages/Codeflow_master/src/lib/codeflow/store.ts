@@ -105,7 +105,14 @@ export function getSessionStorage() {
     load: (key: string) => {
       if (typeof window !== 'undefined') {
         const item = sessionStorage.getItem(key);
-        return item ? JSON.parse(item) : null;
+        if (item === null || item === undefined) return null;
+        try {
+          return JSON.parse(item);
+        } catch {
+          // A corrupt entry must not break the caller: degrade it to the same
+          // "no value" result that a missing key produces.
+          return null;
+        }
       }
       return null;
     },

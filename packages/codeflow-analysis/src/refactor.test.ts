@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { detectDrift, healGraph } from "./refactor";
+import { detectDrift, healGraph } from "./refactor.js";
 import type { BlueprintEdge, BlueprintGraph, DesignCall } from "@abhinav2203/codeflow-core/schema";
 import { emptyContract } from "@abhinav2203/codeflow-core/schema";
 

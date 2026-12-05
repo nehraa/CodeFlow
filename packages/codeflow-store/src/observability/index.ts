@@ -71,6 +71,7 @@ export const mergeObservabilitySnapshot = async (
   logsBuffer.push(...validatedLogs);
 
   const snapshot: ObservabilitySnapshot = {
+    schemaVersion: "1.0",
     projectName,
     updatedAt: new Date().toISOString(),
     spans: spansBuffer.toArray() as ObservabilitySnapshot["spans"],

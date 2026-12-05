@@ -1,11 +1,19 @@
 import { emptyContract } from "@abhinav2203/codeflow-core/schema";
+import { matchBulletBody, matchHeadingBody } from "./line-patterns.js";
 import { createNode, createNodeId, dedupeEdges, mergeContracts, mergeSourceRefs } from "./utils.js";
-const HEADING_PATTERN = /^#{1,6}\s+(.+)$/;
-const BULLET_PATTERN = /^[-*+]\s+(.*)$/;
 const WORKFLOW_PATTERN = /(.+?)\s*->\s*(.+)/;
 const API_PATTERN = /^(GET|POST|PUT|PATCH|DELETE)\s+([^\s]+)/i;
 const SIGNATURE_PATTERN = /^(?<name>[A-Za-z_$][\w$]*)\s*\((?<params>[^)]*)\)\s*(?::\s*(?<returnType>.+))?$/;
 const TAGGED_ITEM_PATTERN = /^(screen|page|ui|api|endpoint|module|service|class|function|method)\s*:\s*(.+)$/i;
+// Fenced code blocks: three or more backticks/tildes, optionally indented and
+// followed by an info string (the language tag).
+const FENCE_OPEN_PATTERN = /^[ \t]*(`{3,}|~{3,})(.*)$/;
+// A closing fence carries no info string - only fence characters and whitespace.
+const FENCE_CLOSE_PATTERN = /^[ \t]*(`{3,}|~{3,})[ \t]*$/;
+// Leading kind word that may prefix a node name, e.g. "function validateToken(...)".
+const KIND_PREFIX_PATTERN = /^(?:screen|page|ui|api|endpoint|module|service|class|function|method)\s*:?\s+(?=[A-Za-z_$])/i;
+// Signature suffix, e.g. "validateToken(token: string): boolean".
+const SIGNATURE_SUFFIX_PATTERN = /\(.*$/;
 const titleToKind = (title) => {
     const lower = title.toLowerCase();
     if (/(screen|page|ui|frontend)/.test(lower)) {
@@ -25,25 +33,68 @@ const titleToKind = (title) => {
     }
     return null;
 };
-const normalizeLine = (line) => line
-    .trim()
-    .replace(/^\d+\.\s+/, "")
-    .replace(BULLET_PATTERN, "$1")
-    .trim();
+const normalizeLine = (line) => {
+    const withoutNumbering = line.trim().replace(/^\d+\.\s+/, "");
+    const bulletBody = matchBulletBody(withoutNumbering);
+    return (bulletBody === null ? withoutNumbering : bulletBody).trim();
+};
+/**
+ * Detect the fence that a line opens, if any.
+ * Returns the fence character and its length so a matching close can be matched later.
+ */
+const detectFenceOpen = (line) => {
+    const match = line.match(FENCE_OPEN_PATTERN);
+    if (!match) {
+        return null;
+    }
+    const marker = match[1];
+    // A backtick fence's info string may not contain backticks.
+    if (marker.startsWith("`") && match[2].includes("`")) {
+        return null;
+    }
+    return { char: marker[0], length: marker.length };
+};
+/**
+ * A fence is closed by a line holding the same character, at least as long as the
+ * opening marker, with nothing but whitespace after it.
+ */
+const isFenceClose = (line, fence) => {
+    const match = line.match(FENCE_CLOSE_PATTERN);
+    if (!match) {
+        return false;
+    }
+    const marker = match[1];
+    return marker[0] === fence.char && marker.length >= fence.length;
+};
 const parseSections = (prdText) => {
     const lines = prdText.split(/\r?\n/);
     const sections = [];
     let current = { title: "Overview", lines: [] };
+    let openFence = null;
     for (const rawLine of lines) {
-        const headingMatch = rawLine.match(HEADING_PATTERN);
-        if (headingMatch) {
+        // Fenced code blocks (mermaid diagrams, snippets, ...) are not PRD content.
+        // Everything between the fences is skipped, and an unclosed fence swallows
+        // the remainder of the document.
+        const normalized = normalizeLine(rawLine);
+        if (openFence) {
+            if (isFenceClose(normalized, openFence)) {
+                openFence = null;
+            }
+            continue;
+        }
+        const fence = detectFenceOpen(normalized);
+        if (fence) {
+            openFence = fence;
+            continue;
+        }
+        const headingBody = matchHeadingBody(rawLine);
+        if (headingBody !== null) {
             if (current.lines.length > 0 || sections.length === 0) {
                 sections.push(current);
             }
-            current = { title: headingMatch[1].trim(), lines: [] };
+            current = { title: headingBody.trim(), lines: [] };
             continue;
         }
-        const normalized = normalizeLine(rawLine);
         if (normalized) {
             current.lines.push(normalized);
         }
@@ -53,6 +104,17 @@ const parseSections = (prdText) => {
     }
     return sections;
 };
+/**
+ * Normalise a node or workflow-step name so that references can be matched
+ * across formatting differences: case, a leading kind word ("function ",
+ * "class: ", ...) and a trailing signature ("(token: string): boolean").
+ */
+const nodeLookupKey = (value) => value
+    .replace(SIGNATURE_SUFFIX_PATTERN, "")
+    .replace(KIND_PREFIX_PATTERN, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
 const inferKindFromTaggedItem = (item) => {
     const match = item.match(TAGGED_ITEM_PATTERN);
     if (!match) {
@@ -149,6 +211,24 @@ export const parsePrd = (prdText) => {
     const nodesById = new Map();
     const edges = [];
     const workflows = [];
+    const pendingEdges = [];
+    // Lookup tables so workflow steps can be matched against the nodes that were
+    // actually declared in the document.
+    const nodeByName = new Map();
+    const nodeByKey = new Map();
+    const indexNode = (id) => {
+        const node = nodesById.get(id);
+        if (!node) {
+            return;
+        }
+        if (!nodeByName.has(node.name)) {
+            nodeByName.set(node.name, node);
+        }
+        const key = nodeLookupKey(node.name);
+        if (key && !nodeByKey.has(key)) {
+            nodeByKey.set(key, node);
+        }
+    };
     const upsertNode = (kind, name, section, summary) => {
         const id = createNodeId(kind, name);
         const existing = nodesById.get(id);
@@ -175,11 +255,13 @@ export const parsePrd = (prdText) => {
                 ...existing,
                 summary: existing.summary || summary,
                 contract: mergeContracts(existing.contract, node.contract),
-                sourceRefs: mergeSourceRefs(existing.sourceRefs, node.sourceRefs)
+                sourceRefs: mergeSourceRefs(existing.sourceRefs ?? [], node.sourceRefs ?? [])
             });
+            indexNode(id);
             return id;
         }
         nodesById.set(id, node);
+        indexNode(id);
         return id;
     };
     for (const section of sections) {
@@ -197,19 +279,10 @@ export const parsePrd = (prdText) => {
                         steps
                     });
                     for (let index = 0; index < steps.length - 1; index += 1) {
-                        const fromName = steps[index];
-                        const toName = steps[index + 1];
-                        const fromId = [...nodesById.values()].find((node) => node.name === fromName)?.id ??
-                            upsertNode("module", fromName, section.title, fromName);
-                        const toId = [...nodesById.values()].find((node) => node.name === toName)?.id ??
-                            upsertNode("module", toName, section.title, toName);
-                        edges.push({
-                            from: fromId,
-                            to: toId,
-                            kind: "calls",
-                            label: section.title,
-                            required: true,
-                            confidence: 0.7
+                        pendingEdges.push({
+                            fromName: steps[index],
+                            toName: steps[index + 1],
+                            section: section.title
                         });
                     }
                 }
@@ -223,6 +296,26 @@ export const parsePrd = (prdText) => {
             const name = extractName(item, inferredKind);
             upsertNode(inferredKind, name, section.title, item);
         }
+    }
+    // Workflow endpoints are resolved after the whole document has been read, so a
+    // step reuses the node it refers to (matched by name, case-insensitively and
+    // ignoring any signature) instead of spawning a duplicate `module:` node.
+    const resolveEndpoint = (name, section) => {
+        const existing = nodeByName.get(name) ?? nodeByKey.get(nodeLookupKey(name));
+        if (existing) {
+            return existing.id;
+        }
+        return upsertNode("module", name, section, name);
+    };
+    for (const pending of pendingEdges) {
+        edges.push({
+            from: resolveEndpoint(pending.fromName, pending.section),
+            to: resolveEndpoint(pending.toName, pending.section),
+            kind: "calls",
+            label: pending.section,
+            required: true,
+            confidence: 0.7
+        });
     }
     return {
         nodes: [...nodesById.values()],

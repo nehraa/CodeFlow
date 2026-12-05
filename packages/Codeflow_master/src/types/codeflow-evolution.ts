@@ -69,6 +69,16 @@ export interface EvolutionEngine {
   addToPopulation(node: GhostNode): void;
   removeFromPopulation(nodeId: string): void;
   isRunning(): boolean;
+  /**
+   * Registers a listener that is called whenever the engine emits an
+   * update. Returns an unsubscribe function.
+   */
+  onUpdate(callback: (event: any) => void): () => void;
+  /**
+   * Monotonic counter bumped on every state change. `useEvolution` reads it
+   * so a subscribed component re-renders when the population moves.
+   */
+  getVersion(): number;
 }
 
 export interface SelectionMethod {

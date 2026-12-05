@@ -58,15 +58,15 @@ export const mergeContracts = (...contracts) => ({
     responsibilities: mergeStringLists(...contracts.map((item) => item.responsibilities)),
     inputs: mergeFields(...contracts.map((item) => item.inputs)),
     outputs: mergeFields(...contracts.map((item) => item.outputs)),
-    attributes: mergeFields(...contracts.map((item) => item.attributes)),
-    methods: mergeMethodSpecs(...contracts.map((item) => item.methods)),
-    sideEffects: mergeStringLists(...contracts.map((item) => item.sideEffects)),
-    errors: mergeStringLists(...contracts.map((item) => item.errors)),
-    dependencies: mergeStringLists(...contracts.map((item) => item.dependencies)),
-    calls: mergeDesignCalls(...contracts.map((item) => item.calls)),
-    uiAccess: mergeStringLists(...contracts.map((item) => item.uiAccess)),
-    backendAccess: mergeStringLists(...contracts.map((item) => item.backendAccess)),
-    notes: mergeStringLists(...contracts.map((item) => item.notes))
+    attributes: mergeFields(...contracts.map((item) => item.attributes ?? [])),
+    methods: mergeMethodSpecs(...contracts.map((item) => item.methods ?? [])),
+    sideEffects: mergeStringLists(...contracts.map((item) => item.sideEffects ?? [])),
+    errors: mergeStringLists(...contracts.map((item) => item.errors ?? [])),
+    dependencies: mergeStringLists(...contracts.map((item) => item.dependencies ?? [])),
+    calls: mergeDesignCalls(...contracts.map((item) => item.calls ?? [])),
+    uiAccess: mergeStringLists(...contracts.map((item) => item.uiAccess ?? [])),
+    backendAccess: mergeStringLists(...contracts.map((item) => item.backendAccess ?? [])),
+    notes: mergeStringLists(...contracts.map((item) => item.notes ?? []))
 });
 export const createNode = (input) => ({
     ...input,

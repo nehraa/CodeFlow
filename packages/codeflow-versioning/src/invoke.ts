@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { createBranchId, createBranch as createBranchGraph, diffBranches } from "./branch/index";
-import { saveBranch, loadBranch, loadBranches, deleteBranch } from "./store/index";
+import { createBranchId, createBranch as createBranchGraph, diffBranches } from "./branch/index.js";
+import { saveBranch, loadBranch, loadBranches, deleteBranch } from "./store/index.js";
 import {
   blueprintGraphSchema,
   type BlueprintGraph,

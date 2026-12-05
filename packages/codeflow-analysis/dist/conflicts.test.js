@@ -1,6 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { detectGraphConflicts } from "./conflicts";
+import { detectGraphConflicts } from "./conflicts.js";
 import { emptyContract } from "@abhinav2203/codeflow-core/schema";
 const fixturePath = path.resolve(process.cwd(), "test-fixtures/sample-repo");
 const node = (id, overrides = {}) => ({

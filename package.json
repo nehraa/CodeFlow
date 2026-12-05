@@ -10,5 +10,6 @@
     "secrets:scan": "gitleaks detect --source . --redact --config .gitleaks.toml",
     "secrets:scan:history": "gitleaks detect --source . --log-opts=--all --redact --config .gitleaks.toml",
     "secrets:install-hook": "git config core.hooksPath .githooks && echo 'Hooks installed. Pre-commit and pre-push will now run gitleaks.'"
-  }
+  },
+  "packageManager": "pnpm@10.33.2"
 }

@@ -57,15 +57,34 @@ class ExecutionEngineImpl implements ExecutionEngine {
     }
 
     // Check for syntax errors (simplified)
-    const bracketCount = (code.match(/\{/g) || []).length - (code.match(/\}/g) || []).length;
+    const bracketCount = this.countPair(code, '{', '}');
     if (bracketCount !== 0) {
       errors.push('Unmatched brackets');
+    }
+
+    const parenCount = this.countPair(code, '(', ')');
+    if (parenCount !== 0) {
+      errors.push('Unmatched parentheses');
+    }
+
+    const squareCount = this.countPair(code, '[', ']');
+    if (squareCount !== 0) {
+      errors.push('Unmatched square brackets');
     }
 
     return {
       valid: errors.length === 0,
       errors,
     };
+  }
+
+  /**
+   * Counts how many more opening than closing delimiters the code contains.
+   * A non-zero result means the two are not balanced.
+   */
+  private countPair(code: string, open: string, close: string): number {
+    const count = (delimiter: string) => code.split(delimiter).length - 1;
+    return count(open) - count(close);
   }
 
   async test(code: string, testCases: TestCase[]): Promise<TestResult[]> {

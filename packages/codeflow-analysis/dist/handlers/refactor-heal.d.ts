@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 /**
  * POST /api/refactor/heal
  *
@@ -10,10 +9,5 @@ import { NextResponse } from "next/server";
  *
  * Returns both the detection report and the healed graph.
  */
-export declare function POST(request: Request): Promise<NextResponse<{
-    report: import("..").RefactorReport;
-    result: import("..").HealResult;
-}> | NextResponse<{
-    error: string;
-}>>;
+export declare function POST(request: Request): Promise<Response>;
 //# sourceMappingURL=refactor-heal.d.ts.map

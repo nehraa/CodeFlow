@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { detectSmells } from "./smells";
+import { detectSmells } from "./smells.js";
 import type { BlueprintGraph, MethodSpec } from "@abhinav2203/codeflow-core/schema";
 import { emptyContract } from "@abhinav2203/codeflow-core/schema";
 

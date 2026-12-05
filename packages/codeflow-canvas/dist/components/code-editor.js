@@ -1,7 +1,7 @@
 "use client";
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useCallback, useEffect, useRef } from "react";
-import dynamic from "next/dynamic";
+import dynamic from "next/dynamic.js";
 import { prepareMonaco, toMonacoPath } from "./monaco-setup.js";
 import { getTypeScriptLanguageService } from "./ts-language-service.js";
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
