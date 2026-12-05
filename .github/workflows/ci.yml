@@ -63,7 +63,7 @@ jobs:
             codeflow-evolution \
             codeflow-versioning \
             codeflow-agent \
-            codeflow-master
+            Codeflow_master
           do
             echo "::group::build $pkg"
             npm --prefix "packages/$pkg" run build
@@ -85,7 +85,8 @@ jobs:
             codeflow-evolution \
             codeflow-versioning \
             codeflow-agent \
-            CodeRag
+            CodeRag \
+            Codeflow_master
           do
             echo "::group::test $pkg"
             if ! npm --prefix "packages/$pkg" test; then
@@ -117,6 +118,11 @@ jobs:
       # way of a hoisted copy and fails in CI, where the install is isolated.
       - name: Check for undeclared imports
         run: python3 scripts/check-undeclared-imports.py
+
+      # The build and test loops name packages by their directory under
+      # packages/, which differs from the npm package name for two of them.
+      - name: Check CI package paths
+        run: python3 scripts/check-ci-package-paths.py
 
   codeql:
     name: Analyze (${{ matrix.language }})
